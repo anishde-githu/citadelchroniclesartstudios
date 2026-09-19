@@ -1,0 +1,531 @@
+/* =========================================================
+   CITADEL CHRONICLES — IDEA BOARD
+   ========================================================= */
+
+.idea-board-page {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  background:
+    radial-gradient(
+      circle at 50% 20%,
+      rgba(200, 169, 110, 0.08),
+      transparent 35%
+    ),
+    #080808;
+
+  color: #f5f1e8;
+
+  overflow: hidden;
+
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+.idea-board-header {
+  height: 82px;
+
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+
+  align-items: center;
+
+  padding: 0 32px;
+
+  background: rgba(8, 8, 8, 0.94);
+
+  border-bottom: 1px solid rgba(200, 169, 110, 0.22);
+
+  position: relative;
+
+  z-index: 20;
+
+  backdrop-filter: blur(16px);
+}
+
+
+/* BRAND */
+
+.idea-board-brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+
+  border: 1px solid #c8a96e;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  letter-spacing: 1px;
+
+  color: #c8a96e;
+}
+
+.brand-name {
+  font-size: 12px;
+  font-weight: 600;
+
+  letter-spacing: 3px;
+}
+
+.brand-subtitle {
+  margin-top: 3px;
+
+  font-size: 8px;
+
+  letter-spacing: 3px;
+
+  color: #c8a96e;
+}
+
+
+/* TITLE */
+
+.idea-board-title {
+  display: flex;
+
+  align-items: center;
+
+  gap: 14px;
+
+  font-size: 13px;
+
+  letter-spacing: 5px;
+
+  color: #e9e2d4;
+
+  font-weight: 500;
+}
+
+.title-line {
+  width: 45px;
+
+  height: 1px;
+
+  background: rgba(200, 169, 110, 0.45);
+}
+
+
+/* STATUS */
+
+.idea-board-status {
+  justify-self: end;
+
+  font-size: 9px;
+
+  letter-spacing: 2px;
+
+  color: #a7a197;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+
+  background: #c8a96e;
+
+  box-shadow:
+    0 0 8px rgba(200, 169, 110, 0.8);
+}
+
+
+/* =========================================================
+   CANVAS
+   ========================================================= */
+
+.idea-board-canvas {
+  position: absolute;
+
+  top: 82px;
+  bottom: 44px;
+
+  left: 0;
+  right: 0;
+
+  padding: 18px;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(200, 169, 110, 0.025),
+      transparent 40%
+    );
+}
+
+
+/* =========================================================
+   EXCALIDRAW — KEEP NATIVE TOOLBAR FUNCTIONAL
+   ========================================================= */
+
+.canvas-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Excalidraw must own the entire canvas */
+.canvas-frame > .excalidraw {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* IMPORTANT:
+   Never put another layer over Excalidraw's toolbar.
+*/
+
+.canvas-frame .excalidraw .App-menu_top {
+  z-index: 100;
+}
+
+/* Keep Excalidraw buttons clickable */
+.canvas-frame .excalidraw button,
+.canvas-frame .excalidraw input,
+.canvas-frame .excalidraw label {
+  pointer-events: auto;
+}
+
+/* Native toolbar styling */
+.canvas-frame .excalidraw .Island {
+  border-radius: 3px;
+}
+
+/* =========================================================
+   EXCALIDRAW
+   ========================================================= */
+
+.canvas-frame .excalidraw {
+  width: 100%;
+  height: 100%;
+}
+
+
+/* Remove Excalidraw's excessive rounded UI */
+
+.canvas-frame .excalidraw .Island {
+  border-radius: 2px;
+}
+
+
+/* Main toolbar */
+
+.canvas-frame
+.excalidraw
+.excalidraw__toolbar {
+  border-radius: 2px;
+}
+
+
+/* =========================================================
+   CITADEL CUSTOM CONTROLS
+   ========================================================= */
+
+.citadel-controls {
+  position: absolute;
+
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 7px;
+
+  background: rgba(10, 10, 10, 0.94);
+
+  border: 1px solid rgba(200, 169, 110, 0.38);
+
+  box-shadow:
+    0 15px 40px rgba(0, 0, 0, 0.4),
+    0 0 30px rgba(200, 169, 110, 0.05);
+
+  backdrop-filter: blur(18px);
+
+  z-index: 20;
+
+  pointer-events: auto;
+}
+
+
+/* NORMAL BUTTON */
+
+.board-button {
+  height: 39px;
+
+  padding: 0 14px;
+
+  border: 1px solid transparent;
+
+  background: transparent;
+
+  color: #ddd7cc;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  font-size: 9px;
+
+  letter-spacing: 1.8px;
+
+  cursor: pointer;
+
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.board-button:hover {
+  background: rgba(200, 169, 110, 0.1);
+
+  border-color:
+    rgba(200, 169, 110, 0.35);
+
+  color: #ffffff;
+
+  transform: translateY(-1px);
+}
+
+.board-button:active {
+  transform: translateY(0);
+}
+
+
+/* ICON */
+
+.button-icon {
+  color: #c8a96e;
+
+  font-size: 15px;
+
+  line-height: 1;
+}
+
+
+/* DIVIDER */
+
+.control-divider {
+  width: 1px;
+
+  height: 24px;
+
+  background:
+    rgba(255, 255, 255, 0.12);
+
+  margin: 0 3px;
+}
+
+
+/* =========================================================
+   SEND TO ORDER
+   ========================================================= */
+
+.send-order-button {
+  height: 39px;
+
+  padding: 0 17px;
+
+  border: 1px solid #c8a96e;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(200, 169, 110, 0.17),
+      rgba(200, 169, 110, 0.05)
+    );
+
+  color: #e8d6ad;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+  font-size: 9px;
+
+  font-weight: 600;
+
+  letter-spacing: 1.8px;
+
+  cursor: pointer;
+
+  transition:
+    background 200ms ease,
+    box-shadow 200ms ease,
+    transform 200ms ease;
+}
+
+.send-order-button:hover {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(200, 169, 110, 0.3),
+      rgba(200, 169, 110, 0.1)
+    );
+
+  box-shadow:
+    0 0 25px rgba(200, 169, 110, 0.16);
+
+  transform: translateY(-1px);
+}
+
+.send-order-button:active {
+  transform: translateY(0);
+}
+
+.send-icon {
+  font-size: 13px;
+
+  color: #c8a96e;
+}
+
+.send-arrow {
+  font-size: 15px;
+
+  transition:
+    transform 200ms ease;
+}
+
+.send-order-button:hover .send-arrow {
+  transform: translateX(4px);
+}
+
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+
+.idea-board-footer {
+  position: absolute;
+
+  bottom: 0;
+  left: 0;
+  right: 0;
+
+  height: 44px;
+
+  display: grid;
+
+  grid-template-columns: 1fr auto 1fr;
+
+  align-items: center;
+
+  padding: 0 25px;
+
+  font-size: 8px;
+
+  letter-spacing: 2px;
+
+  color: #706b63;
+
+  background: #080808;
+
+  border-top:
+    1px solid rgba(200, 169, 110, 0.16);
+
+  z-index: 30;
+}
+
+.footer-center {
+  color: #9a9389;
+}
+
+.idea-board-footer > div:last-child {
+  justify-self: end;
+
+  color: #c8a96e;
+
+  opacity: 0.7;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+  .idea-board-header {
+    grid-template-columns: 1fr auto;
+
+    padding: 0 18px;
+  }
+
+  .idea-board-title {
+    display: none;
+  }
+
+  .idea-board-status {
+    display: none;
+  }
+
+  .citadel-controls {
+    max-width: calc(100% - 20px);
+
+    overflow-x: auto;
+
+    left: 10px;
+    right: 10px;
+
+    transform: none;
+
+    justify-content: center;
+  }
+
+  .board-button {
+    padding: 0 9px;
+  }
+
+  .send-order-button {
+    padding: 0 11px;
+  }
+
+  .idea-board-footer {
+    grid-template-columns: 1fr auto;
+
+    padding: 0 12px;
+  }
+
+  .footer-center {
+    display: none;
+  }
+
+  .idea-board-canvas {
+    padding: 8px;
+  }
+}

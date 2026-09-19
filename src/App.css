@@ -1,0 +1,293 @@
+/* =========================================================
+   GLOBAL NAVIGATION
+========================================================= */
+
+.global-navbar {
+  position: fixed;
+
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 72px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 0 45px;
+
+  z-index: 999999;
+
+  background: rgba(0, 0, 0, 0.08);
+
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+
+  transition:
+    opacity 0.45s ease,
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
+.global-navbar-hidden {
+  opacity: 0;
+
+  transform: translateY(-100%);
+
+  pointer-events: none;
+}
+
+
+/* =========================================================
+   NAVBAR BUTTONS
+========================================================= */
+
+.global-nav-link {
+  appearance: none;
+
+  border: none;
+  outline: none;
+
+  background: transparent;
+
+  color: white;
+
+  font-size: 12px;
+
+  font-weight: 500;
+
+  letter-spacing: 4px;
+
+  cursor: pointer;
+
+  padding: 12px 5px;
+
+  opacity: 0.75;
+
+  transition:
+    opacity 0.25s ease,
+    letter-spacing 0.25s ease,
+    transform 0.25s ease;
+}
+
+
+.global-nav-link:hover {
+  opacity: 1;
+
+  letter-spacing: 5px;
+
+  transform: translateY(-1px);
+}
+
+
+.global-nav-link.active {
+  opacity: 1;
+}
+
+
+/* =========================================================
+   GLOBAL DOCK
+========================================================= */
+
+.global-dock {
+  position: fixed;
+
+  left: 0;
+
+  bottom: 22px;
+
+  width: 100%;
+
+  display: flex;
+
+  justify-content: center;
+
+  z-index: 999999;
+
+  pointer-events: none;
+
+  opacity: 0;
+
+  transform:
+    translateY(120px)
+    scale(0.96);
+
+  transition:
+    opacity 0.5s ease,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
+.global-dock-visible {
+  opacity: 1;
+
+  transform:
+    translateY(0)
+    scale(1);
+
+  pointer-events: auto;
+}
+
+
+/* =========================================================
+   CITADEL HOME
+========================================================= */
+
+.citadel-home {
+  width: 100%;
+
+  min-height: 100vh;
+
+  background: #000;
+}
+
+
+/* =========================================================
+   PIXELBLAST HERO
+========================================================= */
+
+.pixel-hero {
+  position: relative;
+
+  width: 100%;
+
+  height: 100vh;
+
+  min-height: 100vh;
+
+  overflow: hidden;
+
+  background: #000;
+}
+
+
+/* =========================================================
+   PIXELBLAST BACKGROUND
+
+   PixelBlast occupies the entire hero.
+   It is the visual background.
+========================================================= */
+
+.pixel-background {
+  position: absolute;
+
+  inset: 0;
+
+  width: 100%;
+
+  height: 100%;
+
+  z-index: 1;
+
+  pointer-events: none;
+}
+
+
+.pixel-background > * {
+  width: 100%;
+
+  height: 100%;
+}
+
+
+/* =========================================================
+   LINE SIDEBAR
+
+   The sidebar is ABOVE PixelBlast.
+
+   It occupies only the left navigation area,
+   NOT the entire screen.
+========================================================= */
+
+.pixel-sidebar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+
+  width: 33.333vw;
+  min-width: 320px;
+
+  z-index: 20;
+
+  display: flex;
+  align-items: center;
+  padding-left: 50px;
+
+  pointer-events: auto;
+}
+
+.pixel-sidebar .line-sidebar {
+  width: 100%;
+}
+/* =========================================================
+   LINE SIDEBAR NAV
+
+   Make sure the actual LineSidebar occupies
+   the available sidebar space.
+========================================================= */
+
+.pixel-sidebar .line-sidebar {
+  position: relative;
+
+  width: 100%;
+
+  max-height: 100%;
+
+  z-index: 21;
+}
+
+
+/* =========================================================
+   INFINITE MENU
+========================================================= */
+
+.infinite-menu-section {
+  position: relative;
+
+  width: 100%;
+
+  height: 100vh;
+
+  min-height: 100vh;
+
+  overflow: hidden;
+
+  background: #000;
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 600px) {
+
+  .global-navbar {
+    height: 60px;
+
+    padding: 0 24px;
+  }
+
+
+  .global-nav-link {
+    font-size: 10px;
+
+    letter-spacing: 3px;
+  }
+
+
+  .global-dock {
+    bottom: 12px;
+  }
+
+
+  .pixel-sidebar {
+    width: min(
+      300px,
+      78vw
+    );
+  }
+
+}
