@@ -18,9 +18,9 @@
       rgba(200, 169, 110, 0.08),
       transparent 35%
     ),
-    #050505;
+    #ffffff;
 
-  color: #ffffff;
+  color: #121212;
 
   overflow-x: hidden;
 
@@ -99,7 +99,7 @@
   border-top: 1px solid rgba(200, 169, 110, 0.18);
   border-bottom: 1px solid rgba(200, 169, 110, 0.18);
 
-  background: #090909;
+  background: #faf7f0;
 }
 
 .collections-slider-track {
@@ -134,7 +134,7 @@
 
   text-decoration: none;
 
-  background: #0b0b0b;
+  background: #faf7f0;
 }
 
 .collections-slide img {
@@ -217,7 +217,7 @@
 
   border: 1px solid rgba(200, 169, 110, 0.55);
 
-  color: #c8a96e;
+  color: #e6c978;
 
   transition:
     background 0.3s ease,
@@ -229,7 +229,7 @@
 .collections-slide-arrow {
   background: #c8a96e;
 
-  color: #050505;
+  color: #121212;
 
   transform: translate(3px, -3px);
 }
@@ -303,7 +303,7 @@
 
   background: #c8a96e;
 
-  color: #050505;
+  color: #121212;
 
   box-shadow:
     0 0 0 rgba(200, 169, 110, 0);
@@ -321,13 +321,13 @@
 .collections-order-link {
   background: transparent;
 
-  color: #c8a96e;
+  color: #8f6a1c;
 }
 
 .collections-order-link:hover {
   background: #c8a96e;
 
-  color: #050505;
+  color: #121212;
 
   transform: translateY(-2px);
 }
@@ -370,7 +370,7 @@
 
   flex-wrap: wrap;
 
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(120, 95, 40, 0.2);
 }
 
 .collections-tab {
@@ -382,7 +382,7 @@
 
   background: transparent;
 
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(18, 18, 18, 0.63);
 
   font-family: inherit;
 
@@ -419,11 +419,11 @@
 }
 
 .collections-tab:hover {
-  color: #ffffff;
+  color: #121212;
 }
 
 .collections-tab.active {
-  color: #c8a96e;
+  color: #8f6a1c;
 }
 
 .collections-tab.active::after {
@@ -470,7 +470,7 @@
 
   margin: 0;
 
-  color: #ffffff;
+  color: #121212;
 
   font-size: clamp(18px, 2vw, 28px);
 
@@ -548,9 +548,9 @@
 
   overflow: hidden;
 
-  background: #101010;
+  background: #f3ecdb;
 
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(120, 95, 40, 0.2);
 }
 
 .collections-image-wrapper img {
@@ -642,7 +642,7 @@
   background:
     rgba(0, 0, 0, 0.55);
 
-  color: #c8a96e;
+  color: #e6c978;
 
   font-size: 8px;
   font-weight: 700;
@@ -703,7 +703,7 @@
 
   border-color: #c8a96e;
 
-  color: #c8a96e;
+  color: #8f6a1c;
 }
 
 .collections-like-button.liked {
@@ -711,7 +711,7 @@
 
   border-color: #c8a96e;
 
-  color: #050505;
+  color: #121212;
 }
 
 /* =========================================================
@@ -736,7 +736,7 @@
 
   margin-bottom: 7px;
 
-  color: #c8a96e;
+  color: #8f6a1c;
 
   font-size: 8px;
   font-weight: 600;
@@ -749,7 +749,7 @@
 .collections-card-info h2 {
   margin: 0 0 8px;
 
-  color: #ffffff;
+  color: #121212;
 
   font-size: 14px;
 
@@ -763,7 +763,7 @@
 
   max-width: 270px;
 
-  color: rgba(255, 255, 255, 0.46);
+  color: rgba(18, 18, 18, 0.63);
 
   font-size: 11px;
 
@@ -773,7 +773,7 @@
 .collections-card-arrow {
   flex-shrink: 0;
 
-  color: rgba(200, 169, 110, 0.6);
+  color: rgba(143, 106, 28, 0.75);
 
   font-size: 18px;
 
@@ -784,7 +784,7 @@
 
 .collections-gallery-item:hover
 .collections-card-arrow {
-  color: #c8a96e;
+  color: #8f6a1c;
 
   transform: translate(3px, -3px);
 }
@@ -801,9 +801,9 @@
   align-items: center;
   justify-content: center;
 
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(120, 95, 40, 0.2);
 
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(18, 18, 18, 0.63);
 
   font-size: 12px;
 
@@ -823,7 +823,7 @@
 
   padding-top: 25px;
 
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(120, 95, 40, 0.2);
 
   display: flex;
 
@@ -832,7 +832,7 @@
 
   gap: 15px;
 
-  color: rgba(255, 255, 255, 0.3);
+  color: rgba(18, 18, 18, 0.63);
 
   font-size: 9px;
 
@@ -844,7 +844,7 @@
 }
 
 .collections-footer-dot {
-  color: #c8a96e;
+  color: #8f6a1c;
 }
 
 /* =========================================================
@@ -897,12 +897,12 @@
 
   overflow: hidden;
 
-  background: #0a0a0a;
+  background: #faf7f0;
 
   border: 1px solid rgba(200, 169, 110, 0.3);
 
   box-shadow:
-    0 30px 100px rgba(0, 0, 0, 0.7);
+    0 30px 100px rgba(60, 44, 10, 0.28);
 
   animation:
     collectionsModalContentIn 0.45s
@@ -925,7 +925,7 @@
 .collections-modal-image-container {
   min-height: 500px;
 
-  background: #050505;
+  background: #ffffff;
 
   display: flex;
 
@@ -955,13 +955,13 @@
 
   padding: 55px 45px;
 
-  border-left: 1px solid rgba(255, 255, 255, 0.07);
+  border-left: 1px solid rgba(120, 95, 40, 0.2);
 }
 
 .collections-modal-category {
   margin-bottom: 15px;
 
-  color: #c8a96e;
+  color: #8f6a1c;
 
   font-size: 9px;
   font-weight: 700;
@@ -974,7 +974,7 @@
 .collections-modal-info h2 {
   margin: 0 0 20px;
 
-  color: #ffffff;
+  color: #121212;
 
   font-size: 30px;
 
@@ -986,7 +986,7 @@
 .collections-modal-info p {
   margin: 0 0 35px;
 
-  color: rgba(255, 255, 255, 0.52);
+  color: rgba(18, 18, 18, 0.63);
 
   font-size: 13px;
 
@@ -1004,7 +1004,7 @@
 
   background: transparent;
 
-  color: #c8a96e;
+  color: #8f6a1c;
 
   font-family: inherit;
 
@@ -1024,7 +1024,7 @@
 .collections-modal-like.liked {
   background: #c8a96e;
 
-  color: #050505;
+  color: #121212;
 }
 
 .collections-modal-close {
@@ -1045,14 +1045,14 @@
 
   padding: 0;
 
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(120, 95, 40, 0.2);
 
   border-radius: 50%;
 
   background:
     rgba(0, 0, 0, 0.65);
 
-  color: #ffffff;
+  color: #121212;
 
   font-size: 25px;
 
@@ -1071,7 +1071,7 @@
 .collections-modal-close:hover {
   border-color: #c8a96e;
 
-  color: #c8a96e;
+  color: #8f6a1c;
 
   transform: rotate(90deg);
 }
@@ -1261,7 +1261,7 @@
 
     border-left: 0;
 
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    border-top: 1px solid rgba(120, 95, 40, 0.2);
   }
 
   .collections-modal-info h2 {
@@ -1348,4 +1348,42 @@
 
     transition-duration: 0.01ms !important;
   }
+}
+/* =========================================================
+   DAY THEME OVERRIDES
+========================================================= */
+
+.collections-modal {
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+}
+
+.collections-modal-close {
+  background: #ffffff;
+  color: #121212;
+  border: 1px solid #c9a24d;
+}
+.collections-modal-close:hover {
+  background: #121212;
+  color: #ffffff;
+  border-color: #121212;
+}
+
+.collections-page {
+  font-family: var(--font-body);
+}
+.collections-section-heading h1,
+.collections-card-info h2,
+.collections-modal-info h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+/* logo sits on an ink tile so light or dark artwork both read on the white page */
+.collections-logo-link {
+  background: #121212;
+  border-radius: 24px;
+  padding: 10px 22px;
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 77, 0.45);
 }

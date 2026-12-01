@@ -1,0 +1,154 @@
+.chroma-grid {
+  position: relative;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  gap: 20px;
+  --x: 50%;
+  --y: 50%;
+  --r: 320px;
+}
+
+@media (max-width: 1100px) {
+  .chroma-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .chroma-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.chroma-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  border: 1.5px solid transparent;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--card-gradient, #fff);
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+  --spot-color: rgba(201, 162, 77, 0.28);
+  box-shadow: 0 12px 30px -16px rgba(60, 44, 10, 0.35);
+  transition: border-color 0.35s ease, transform 0.45s var(--ease-out), box-shadow 0.45s ease;
+}
+
+.chroma-card:hover,
+.chroma-card:focus-visible {
+  border-color: var(--card-border);
+  transform: translateY(-4px);
+  box-shadow: 0 22px 44px -18px rgba(60, 44, 10, 0.45);
+}
+
+/* per-card spotlight */
+.chroma-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--mouse-x) var(--mouse-y), var(--spot-color), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.chroma-card:hover::before { opacity: 1; }
+
+.chroma-img-wrapper {
+  position: relative;
+  z-index: 1;
+  padding: 10px 10px 0;
+}
+
+.chroma-img-wrapper img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 14px;
+}
+
+.chroma-info {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 4px;
+  column-gap: 12px;
+  padding: 14px 18px 18px;
+  color: var(--c-ink);
+}
+
+.chroma-info .name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.chroma-info .handle {
+  align-self: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--c-gold-deep);
+}
+.chroma-info .role {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--c-ink-2);
+}
+.chroma-info .location {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: var(--c-muted);
+}
+
+/* chroma: desaturate everything except the spotlight */
+.chroma-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  backdrop-filter: grayscale(1) brightness(0.96);
+  -webkit-backdrop-filter: grayscale(1) brightness(0.96);
+  background: rgba(255, 255, 255, 0.001);
+  -webkit-mask-image: radial-gradient(
+    circle var(--r) at var(--x) var(--y),
+    transparent 0%,
+    transparent 15%,
+    rgba(0, 0, 0, 0.1) 30%,
+    rgba(0, 0, 0, 0.22) 45%,
+    rgba(0, 0, 0, 0.35) 60%,
+    rgba(0, 0, 0, 0.5) 75%,
+    rgba(0, 0, 0, 0.68) 88%,
+    white 100%
+  );
+  mask-image: radial-gradient(
+    circle var(--r) at var(--x) var(--y),
+    transparent 0%,
+    transparent 15%,
+    rgba(0, 0, 0, 0.1) 30%,
+    rgba(0, 0, 0, 0.22) 45%,
+    rgba(0, 0, 0, 0.35) 60%,
+    rgba(0, 0, 0, 0.5) 75%,
+    rgba(0, 0, 0, 0.68) 88%,
+    white 100%
+  );
+}
+
+/* when the pointer leaves, the grid returns to full grayscale */
+.chroma-fade {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  backdrop-filter: grayscale(1) brightness(0.96);
+  -webkit-backdrop-filter: grayscale(1) brightness(0.96);
+  background: rgba(255, 255, 255, 0.001);
+  opacity: 1;
+}
+
+/* touch screens have no hover, so keep the images in full colour */
+@media (hover: none) {
+  .chroma-overlay,
+  .chroma-fade { display: none; }
+}

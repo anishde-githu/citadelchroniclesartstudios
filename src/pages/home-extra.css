@@ -1,0 +1,9 @@
+/* Admin-managed homepage extras — `hx-` prefix */
+.hx-announce { background: var(--c-ink); color: var(--c-gold-light); text-align: center; padding: 12px 18px; font-size: .82rem; letter-spacing: .14em; text-transform: uppercase; }
+.hx-announce a { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
+.hx-custom { display: grid; gap: 28px; align-items: center; max-width: 1180px; margin-inline: auto; }
+.hx-custom.has-img { grid-template-columns: 1fr 1fr; }
+.hx-custom img { width: 100%; max-height: 460px; object-fit: cover; border: 1px solid var(--c-line); }
+.hx-custom h2 { font-family: var(--font-display); font-weight: 500; font-size: clamp(2rem, 4vw, 3rem); margin: 0 0 12px; }
+.hx-custom p { margin: 0 0 20px; line-height: 1.7; color: var(--c-ink-2); white-space: pre-line; }
+@media (max-width: 760px) { .hx-custom.has-img { grid-template-columns: 1fr; } }

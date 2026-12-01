@@ -1,0 +1,17 @@
+.scroll-stack {
+  position: relative;
+  width: 100%;
+}
+
+.scroll-stack-card {
+  position: sticky;
+  top: calc(var(--ss-top, 112px) + var(--ss-i, 0) * var(--ss-step, 26px));
+  margin: 0 0 var(--ss-gap, 90px);
+  transform-origin: top center;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.scroll-stack-card:last-child {
+  margin-bottom: 0;
+}

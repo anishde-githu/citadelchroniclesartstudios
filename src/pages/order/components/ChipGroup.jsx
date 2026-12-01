@@ -20,9 +20,15 @@ export default function ChipGroup({ label, options, selected, onChange, multiple
       {label && <label className="cco-field-label">{label}</label>}
       <div className="cco-chip-group">
         {options.map((opt) => (
-          <div key={opt} className={`cco-chip ${isSelected(opt) ? "selected" : ""}`} onClick={() => handleClick(opt)}>
+          <button
+            type="button"
+            key={opt}
+            className={`cco-chip ${isSelected(opt) ? "selected" : ""}`}
+            aria-pressed={isSelected(opt)}
+            onClick={() => handleClick(opt)}
+          >
             {opt}
-          </div>
+          </button>
         ))}
       </div>
     </div>

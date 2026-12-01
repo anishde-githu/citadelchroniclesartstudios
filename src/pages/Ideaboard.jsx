@@ -1,13 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-const [controlsOpen, setControlsOpen] = useState(false);
+import { useNavigate } from 'react-router-dom';
 import {
   Excalidraw,
   exportToBlob,
 } from '@excalidraw/excalidraw';
 
 import '@excalidraw/excalidraw/index.css';
-
 import './Ideaboard.css';
+import {
+  BOARD_PREVIEW_CACHE_KEY,
+  BOARD_SAVED_AT_KEY,
+  readIdeaBoardOrderContext,
+} from './order/data/storage.js';
 
 /* =========================================================
    STORAGE
@@ -112,7 +116,24 @@ function loadSavedBoard() {
 ========================================================= */
 
 export default function Ideaboard() {
+  const navigate = useNavigate();
+  const [orderContext] = useState(() => readIdeaBoardOrderContext());
+  const [controlsOpen, setControlsOpen] =
+    useState(false);
+
   const excalidrawAPIRef =
+    useRef(null);
+
+  const workspaceRef =
+    useRef(null);
+
+  const trashZoneRef =
+    useRef(null);
+
+  const longPressTimerRef =
+    useRef(null);
+
+  const clearAnimationTimerRef =
     useRef(null);
 
   const [ready, setReady] =
@@ -133,65 +154,83 @@ export default function Ideaboard() {
   const [themeIndex, setThemeIndex] =
     useState(0);
 
-  const themes = [
-    {
-      name: 'Dark',
-      page: '#050505',
-      canvas: '#101010',
-      excalidraw: 'dark',
-      button: '#c8a96e',
-      buttonText: '#050505',
-      buttonHover: '#e0c98a',
-    },
-    {
-      name: 'Light',
-      page: '#f5f5f5',
-      canvas: '#ffffff',
-      excalidraw: 'light',
-      button: '#111111',
-      buttonText: '#ffffff',
-      buttonHover: '#333333',
-    },
-    {
-      name: 'Gold',
-      page: '#111111',
-      canvas: '#1a1610',
-      excalidraw: 'dark',
-      button: '#d4af37',
-      buttonText: '#111111',
-      buttonHover: '#f0cc55',
-    },
-    {
-      name: 'Ocean',
-      page: '#071420',
-      canvas: '#0f2333',
-      excalidraw: 'dark',
-      button: '#3da9d9',
-      buttonText: '#061018',
-      buttonHover: '#64c4ed',
-    },
-    {
-      name: 'Emerald',
-      page: '#081712',
-      canvas: '#0f241d',
-      excalidraw: 'dark',
-      button: '#4caf88',
-      buttonText: '#06100c',
-      buttonHover: '#67c99d',
-    },
-    {
-      name: 'Crimson',
-      page: '#190707',
-      canvas: '#261111',
-      excalidraw: 'dark',
-      button: '#c94b4b',
-      buttonText: '#ffffff',
-      buttonHover: '#e06666',
-    },
-  ];
+  /* =======================================================
+     CRUMPLED PAPER STATE
+  ======================================================= */
+
+  const [paperMode, setPaperMode] =
+    useState('normal');
+
+  const [paperPosition, setPaperPosition] =
+    useState({
+      x: 50,
+      y: 45,
+    });
+
+  const [paperHoveringBin, setPaperHoveringBin] =
+    useState(false);
+
+  const paperDraggingRef =
+    useRef(false);
 
   const savedBoardRef =
     useRef(loadSavedBoard());
+
+  /* =======================================================
+     THEMES
+  ======================================================= */
+
+  const themes = [
+    {
+      name: 'DAY',
+      page: '#ffffff',
+      canvas: '#fffdf8',
+      button: '#121212',
+      buttonText: '#ffffff',
+      buttonHover: '#3a3a36',
+      excalidraw: 'light',
+    },
+
+    {
+      name: 'DARK',
+      page: '#050505',
+      canvas: '#101010',
+      button: '#c8a96e',
+      buttonText: '#050505',
+      buttonHover: '#e0c98a',
+      excalidraw: 'dark',
+    },
+
+    {
+      name: 'LIGHT',
+      page: '#f4f4f4',
+      canvas: '#ffffff',
+      button: '#222222',
+      buttonText: '#ffffff',
+      buttonHover: '#444444',
+      excalidraw: 'light',
+    },
+
+    {
+      name: 'BEIGE',
+      page: '#efe5d1',
+      canvas: '#f8f1e5',
+      button: '#8b6f47',
+      buttonText: '#ffffff',
+      buttonHover: '#a18458',
+      excalidraw: 'light',
+    },
+
+    {
+      name: 'CITADEL',
+      page: '#0b0b0b',
+      canvas: '#121212',
+      button: '#d4af37',
+      buttonText: '#050505',
+      buttonHover: '#f0cf62',
+      excalidraw: 'dark',
+    },
+  ];
 
   /* =======================================================
      STATUS MESSAGE
@@ -209,16 +248,14 @@ export default function Ideaboard() {
   };
 
   /* =======================================================
-     SAVE CURRENT BOARD
+     SAVE BOARD
   ======================================================= */
 
   const saveBoard = () => {
     const api =
       excalidrawAPIRef.current;
 
-    if (!api) {
-      return;
-    }
+    if (!api) return;
 
     try {
       setSaving(true);
@@ -241,6 +278,23 @@ export default function Ideaboard() {
         )
       );
 
+      localStorage.setItem(
+        BOARD_SAVED_AT_KEY,
+        new Date().toISOString()
+      );
+
+      createPreview()
+        .then((preview) => {
+          if (preview) {
+            try {
+              localStorage.setItem(BOARD_PREVIEW_CACHE_KEY, preview);
+            } catch {
+              // ignore storage quota errors for preview cache
+            }
+          }
+        })
+        .catch(() => {});
+
       showMessage(
         'IDEA BOARD SAVED'
       );
@@ -259,25 +313,14 @@ export default function Ideaboard() {
   };
 
   /* =======================================================
-     CLEAR BOARD
+     ACTUALLY CLEAR BOARD
   ======================================================= */
 
-  const clearBoard = () => {
+  const performClearBoard = () => {
     const api =
       excalidrawAPIRef.current;
 
-    if (!api) {
-      return;
-    }
-
-    const confirmed =
-      window.confirm(
-        'Clear the entire Idea Board?'
-      );
-
-    if (!confirmed) {
-      return;
-    }
+    if (!api) return;
 
     api.updateScene({
       elements: [],
@@ -291,10 +334,388 @@ export default function Ideaboard() {
       BOARD_APP_STATE_KEY
     );
 
+    setPaperMode('normal');
+
+    setPaperHoveringBin(false);
+
+    paperDraggingRef.current =
+      false;
+
+    setPaperPosition({
+      x: 50,
+      y: 45,
+    });
+
     showMessage(
       'BOARD CLEARED'
     );
   };
+
+  /* =======================================================
+     START CRUMPLE
+  ======================================================= */
+
+  const startPaperCrumple = () => {
+    if (
+      !ready ||
+      paperMode !== 'normal'
+    ) {
+      return;
+    }
+
+    const api =
+      excalidrawAPIRef.current;
+
+    if (!api) return;
+
+    const elements =
+      api.getSceneElements();
+
+    if (
+      !elements ||
+      elements.length === 0
+    ) {
+      showMessage(
+        'THE BOARD IS ALREADY EMPTY'
+      );
+
+      return;
+    }
+
+    setPaperMode('crumpling');
+
+    showMessage(
+      'CRUMPLE THE BOARD'
+    );
+
+    /*
+      Give the CSS animation time to visually
+      fold the board before allowing dragging.
+    */
+
+    clearAnimationTimerRef.current =
+      window.setTimeout(() => {
+        setPaperMode('dragging');
+
+        showMessage(
+          'DRAG IT INTO THE BIN',
+          2600
+        );
+      }, 900);
+  };
+
+  /* =======================================================
+     POINTER POSITION
+  ======================================================= */
+
+  const updatePaperPosition = (
+    clientX,
+    clientY
+  ) => {
+    const workspace =
+      workspaceRef.current;
+
+    if (!workspace) return;
+
+    const rect =
+      workspace.getBoundingClientRect();
+
+    const x =
+      ((clientX - rect.left) /
+        rect.width) *
+      100;
+
+    const y =
+      ((clientY - rect.top) /
+        rect.height) *
+      100;
+
+    const clampedX =
+      Math.max(
+        5,
+        Math.min(95, x)
+      );
+
+    const clampedY =
+      Math.max(
+        5,
+        Math.min(85, y)
+      );
+
+    setPaperPosition({
+      x: clampedX,
+      y: clampedY,
+    });
+
+    /* =====================================================
+       CHECK TRASH BIN COLLISION
+    ===================================================== */
+
+    const bin =
+      trashZoneRef.current;
+
+    if (!bin) return;
+
+    const binRect =
+      bin.getBoundingClientRect();
+
+    const distanceX =
+      clientX -
+      (binRect.left +
+        binRect.width / 2);
+
+    const distanceY =
+      clientY -
+      (binRect.top +
+        binRect.height / 2);
+
+    const distance =
+      Math.sqrt(
+        distanceX * distanceX +
+        distanceY * distanceY
+      );
+
+    const threshold =
+      Math.max(
+        binRect.width,
+        binRect.height
+      ) * 0.72;
+
+    setPaperHoveringBin(
+      distance < threshold
+    );
+  };
+
+  /* =======================================================
+     PAPER POINTER DOWN
+  ======================================================= */
+
+  const handlePaperPointerDown =
+    (event) => {
+      if (
+        paperMode !== 'dragging'
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+
+      paperDraggingRef.current =
+        true;
+
+      event.currentTarget.setPointerCapture(
+        event.pointerId
+      );
+
+      updatePaperPosition(
+        event.clientX,
+        event.clientY
+      );
+    };
+
+  /* =======================================================
+     PAPER POINTER MOVE
+  ======================================================= */
+
+  const handlePaperPointerMove =
+    (event) => {
+      if (
+        !paperDraggingRef.current
+      ) {
+        return;
+      }
+
+      updatePaperPosition(
+        event.clientX,
+        event.clientY
+      );
+    };
+
+  /* =======================================================
+     PAPER DROP
+  ======================================================= */
+
+  const handlePaperPointerUp =
+    (event) => {
+      if (
+        !paperDraggingRef.current
+      ) {
+        return;
+      }
+
+      paperDraggingRef.current =
+        false;
+
+      const bin =
+        trashZoneRef.current;
+
+      if (!bin) {
+        setPaperMode('returning');
+
+        window.setTimeout(() => {
+          setPaperMode('normal');
+
+          setPaperPosition({
+            x: 50,
+            y: 45,
+          });
+        }, 550);
+
+        return;
+      }
+
+      const binRect =
+        bin.getBoundingClientRect();
+
+      const distanceX =
+        event.clientX -
+        (binRect.left +
+          binRect.width / 2);
+
+      const distanceY =
+        event.clientY -
+        (binRect.top +
+          binRect.height / 2);
+
+      const distance =
+        Math.sqrt(
+          distanceX * distanceX +
+          distanceY * distanceY
+        );
+
+      const threshold =
+        Math.max(
+          binRect.width,
+          binRect.height
+        ) * 0.78;
+
+      if (distance < threshold) {
+        /* ================================================
+           SUCCESSFUL DROP
+        ================================================ */
+
+        setPaperHoveringBin(true);
+
+        setPaperMode(
+          'destroying'
+        );
+
+        showMessage(
+          'DISCARDING IDEAS',
+          1000
+        );
+
+        window.setTimeout(() => {
+          performClearBoard();
+        }, 850);
+      } else {
+        /* ================================================
+           MISSED BIN
+        ================================================ */
+
+        setPaperMode(
+          'returning'
+        );
+
+        setPaperHoveringBin(false);
+
+        window.setTimeout(() => {
+          setPaperMode('normal');
+
+          setPaperPosition({
+            x: 50,
+            y: 45,
+          });
+        }, 650);
+      }
+    };
+
+  /* =======================================================
+     DOUBLE CLICK DETECTOR
+  ======================================================= */
+
+  const handleWorkspaceDoubleClick =
+    (event) => {
+      /*
+        Don't trigger if the user double-clicks
+        an actual Excalidraw UI element.
+      */
+
+      const target =
+        event.target;
+
+      if (
+        target.closest(
+          '.excalidraw'
+        ) === null
+      ) {
+        return;
+      }
+
+      startPaperCrumple();
+    };
+
+  /* =======================================================
+     TOUCH LONG PRESS
+  ======================================================= */
+
+  const handleWorkspacePointerDown =
+    (event) => {
+      if (
+        event.pointerType !== 'touch'
+      ) {
+        return;
+      }
+
+      if (
+        paperMode !== 'normal'
+      ) {
+        return;
+      }
+
+      longPressTimerRef.current =
+        window.setTimeout(() => {
+          startPaperCrumple();
+        }, 650);
+    };
+
+  const handleWorkspacePointerUp =
+    () => {
+      if (
+        longPressTimerRef.current
+      ) {
+        window.clearTimeout(
+          longPressTimerRef.current
+        );
+
+        longPressTimerRef.current =
+          null;
+      }
+    };
+
+  /* =======================================================
+     CLEANUP
+  ======================================================= */
+
+  useEffect(() => {
+    return () => {
+      if (
+        longPressTimerRef.current
+      ) {
+        window.clearTimeout(
+          longPressTimerRef.current
+        );
+      }
+
+      if (
+        clearAnimationTimerRef.current
+      ) {
+        window.clearTimeout(
+          clearAnimationTimerRef.current
+        );
+      }
+    };
+  }, []);
 
   /* =======================================================
      EXPORT PREVIEW
@@ -304,9 +725,7 @@ export default function Ideaboard() {
     const api =
       excalidrawAPIRef.current;
 
-    if (!api) {
-      return null;
-    }
+    if (!api) return null;
 
     const elements =
       api.getSceneElements();
@@ -329,10 +748,13 @@ export default function Ideaboard() {
           new FileReader();
 
         reader.onloadend = () => {
-          resolve(reader.result);
+          resolve(
+            reader.result
+          );
         };
 
-        reader.onerror = reject;
+        reader.onerror =
+          reject;
 
         reader.readAsDataURL(blob);
       }
@@ -343,175 +765,174 @@ export default function Ideaboard() {
      DOWNLOAD BOARD
   ======================================================= */
 
-  const downloadBoard = async () => {
-    const api =
-      excalidrawAPIRef.current;
+  const downloadBoard =
+    async () => {
+      const api =
+        excalidrawAPIRef.current;
 
-    if (!api) {
-      return;
-    }
+      if (!api) return;
 
-    const blob =
-      await exportToBlob({
-        elements:
-          api.getSceneElements(),
+      const blob =
+        await exportToBlob({
+          elements:
+            api.getSceneElements(),
 
-        appState:
-          api.getAppState(),
+          appState:
+            api.getAppState(),
 
-        files: {},
+          files: {},
 
-        mimeType: 'image/png',
-      });
+          mimeType:
+            'image/png',
+        });
 
-    const url =
-      URL.createObjectURL(blob);
+      const url =
+        URL.createObjectURL(blob);
 
-    const a =
-      document.createElement('a');
+      const a =
+        document.createElement(
+          'a'
+        );
 
-    a.href = url;
+      a.href = url;
 
-    a.download =
-      'citadel-idea-board.png';
+      a.download =
+        'citadel-idea-board.png';
 
-    a.click();
+      a.click();
 
-    URL.revokeObjectURL(url);
+      URL.revokeObjectURL(url);
 
-    showMessage(
-      'PNG DOWNLOADED'
-    );
-  };
+      showMessage(
+        'PNG DOWNLOADED'
+      );
+    };
 
   /* =======================================================
      SEND TO ORDER
   ======================================================= */
 
-  const sendToOrder = async () => {
-    const api =
-      excalidrawAPIRef.current;
+  const sendToOrder =
+    async () => {
+      const api =
+        excalidrawAPIRef.current;
 
-    if (!api) {
-      return;
-    }
+      if (!api) return;
 
-    try {
-      setSending(true);
+      try {
+        setSending(true);
 
-      const elements =
-        api.getSceneElements();
+        const elements =
+          api.getSceneElements();
 
-      const appState =
-        api.getAppState();
+        const appState =
+          api.getAppState();
 
-      if (
-        !elements ||
-        elements.length === 0
-      ) {
+        if (
+          !elements ||
+          elements.length === 0
+        ) {
+          showMessage(
+            'DRAW SOMETHING FIRST'
+          );
+
+          setSending(false);
+
+          return;
+        }
+
+        const safeAppState =
+          createSafeAppState(
+            appState
+          );
+
+        localStorage.setItem(
+          BOARD_ELEMENTS_KEY,
+          JSON.stringify(elements)
+        );
+
+        localStorage.setItem(
+          BOARD_APP_STATE_KEY,
+          JSON.stringify(
+            safeAppState
+          )
+        );
+
+        sessionStorage.setItem(
+          ORDER_ELEMENTS_KEY,
+          JSON.stringify(elements)
+        );
+
+        sessionStorage.setItem(
+          ORDER_APP_STATE_KEY,
+          JSON.stringify(
+            safeAppState
+          )
+        );
+
+        const preview =
+          await createPreview();
+
+        if (preview) {
+          sessionStorage.setItem(
+            ORDER_PREVIEW_KEY,
+            preview
+          );
+          try {
+            localStorage.setItem(BOARD_PREVIEW_CACHE_KEY, preview);
+            localStorage.setItem(BOARD_SAVED_AT_KEY, new Date().toISOString());
+          } catch {
+            // ignore preview cache quota errors
+          }
+        }
+
         showMessage(
-          'DRAW SOMETHING FIRST'
+          'SKETCH ATTACHED — OPENING ORDER',
+          1000
+        );
+
+        window.setTimeout(() => {
+          navigate('/order');
+        }, 550);
+      } catch (error) {
+        console.error(
+          'Unable to send sketch to order:',
+          error
+        );
+
+        showMessage(
+          'COULD NOT SEND SKETCH'
         );
 
         setSending(false);
-
-        return;
       }
-
-      const safeAppState =
-        createSafeAppState(
-          appState
-        );
-
-      /* ===================================================
-         SAVE BOARD
-      =================================================== */
-
-      localStorage.setItem(
-        BOARD_ELEMENTS_KEY,
-        JSON.stringify(elements)
-      );
-
-      localStorage.setItem(
-        BOARD_APP_STATE_KEY,
-        JSON.stringify(
-          safeAppState
-        )
-      );
-
-      /* ===================================================
-         ORDER DATA
-      =================================================== */
-
-      sessionStorage.setItem(
-        ORDER_ELEMENTS_KEY,
-        JSON.stringify(elements)
-      );
-
-      sessionStorage.setItem(
-        ORDER_APP_STATE_KEY,
-        JSON.stringify(
-          safeAppState
-        )
-      );
-
-      /* ===================================================
-         PNG PREVIEW
-      =================================================== */
-
-      const preview =
-        await createPreview();
-
-      if (preview) {
-        sessionStorage.setItem(
-          ORDER_PREVIEW_KEY,
-          preview
-        );
-      }
-
-      showMessage(
-        'SKETCH ATTACHED — OPENING ORDER',
-        1000
-      );
-
-      window.setTimeout(() => {
-        window.location.href =
-          '/order';
-      }, 750);
-    } catch (error) {
-      console.error(
-        'Unable to send sketch to order:',
-        error
-      );
-
-      showMessage(
-        'COULD NOT SEND SKETCH'
-      );
-
-      setSending(false);
-    }
-  };
+    };
 
   /* =======================================================
      FULLSCREEN
   ======================================================= */
 
-  const toggleFullscreen = async () => {
-    try {
-      if (!document.fullscreenElement) {
-        await document.documentElement.requestFullscreen();
-        setIsFullscreen(true);
-      } else {
-        await document.exitFullscreen();
-        setIsFullscreen(false);
+  const toggleFullscreen =
+    async () => {
+      try {
+        if (
+          !document.fullscreenElement
+        ) {
+          await document.documentElement.requestFullscreen();
+
+          setIsFullscreen(true);
+        } else {
+          await document.exitFullscreen();
+
+          setIsFullscreen(false);
+        }
+      } catch (error) {
+        console.error(
+          'Fullscreen error:',
+          error
+        );
       }
-    } catch (error) {
-      console.error(
-        'Fullscreen error:',
-        error
-      );
-    }
-  };
+    };
 
   /* =======================================================
      FULLSCREEN STATE
@@ -552,7 +973,8 @@ export default function Ideaboard() {
         api.updateScene({
           appState: {
             viewBackgroundColor:
-              themes[nextIndex].canvas,
+              themes[nextIndex]
+                .canvas,
           },
         });
       }
@@ -560,6 +982,7 @@ export default function Ideaboard() {
       return nextIndex;
     });
   };
+
   /* =======================================================
      EXCALIDRAW API
   ======================================================= */
@@ -573,7 +996,7 @@ export default function Ideaboard() {
     };
 
   /* =======================================================
-     KEYBOARD SHORTCUT
+     KEYBOARD SAVE
   ======================================================= */
 
   useEffect(() => {
@@ -583,7 +1006,7 @@ export default function Ideaboard() {
           (event.ctrlKey ||
             event.metaKey) &&
           event.key.toLowerCase() ===
-          's'
+            's'
         ) {
           event.preventDefault();
 
@@ -610,29 +1033,18 @@ export default function Ideaboard() {
 
   return (
     <main
-      className={`idea-board-page ${isFullscreen
-        ? 'fullscreen-mode'
-        : ''
-        }`}
-      style={{
-        background:
-          themes[themeIndex].page,
-      }}
-      className={`idea-board-page ${isFullscreen
-        ? 'fullscreen-mode'
-        : ''
-        }`}
-      style={{
-        '--idea-page-bg':
-          themes[themeIndex].page,
-        '--idea-canvas-bg':
-          themes[themeIndex].canvas,
-      }}
-
-      className={`idea-board-page ${isFullscreen
-          ? 'fullscreen-mode'
-          : ''
-        }`}
+      className={`
+        idea-board-page
+        ${isFullscreen ? 'fullscreen-mode' : ''}
+        ${paperMode !== 'normal'
+          ? `paper-mode-${paperMode}`
+          : ''}
+      `}
+      data-tone={
+        themes[themeIndex].excalidraw === 'light'
+          ? 'day'
+          : 'night'
+      }
       style={{
         '--idea-page-bg':
           themes[themeIndex].page,
@@ -649,9 +1061,7 @@ export default function Ideaboard() {
         '--idea-button-hover':
           themes[themeIndex].buttonHover,
       }}
-
     >
-
 
       {/* =================================================
           NORMAL NAVBAR
@@ -662,7 +1072,8 @@ export default function Ideaboard() {
 
           <button
             onClick={() =>
-              (window.location.href = '/')
+              (window.location.href =
+                '/')
             }
           >
             HOME
@@ -693,17 +1104,26 @@ export default function Ideaboard() {
           </button>
 
           <button
-            onClick={clearBoard}
-          >
-            CLEAR
-          </button>
-
-          <button
             onClick={sendToOrder}
+            disabled={sending}
           >
-            ORDER
+            {orderContext ? 'ATTACH TO ORDER' : 'ORDER'}
           </button>
 
+        </div>
+      )}
+
+      {!isFullscreen && orderContext && (
+        <div className="idea-order-context-pill">
+          <span>
+            Commission Draft: <strong>{orderContext.categoryName || 'Bespoke Order'}</strong>
+          </span>
+          <button
+            type="button"
+            onClick={() => navigate('/order')}
+          >
+            Return to Order
+          </button>
         </div>
       )}
 
@@ -711,50 +1131,7 @@ export default function Ideaboard() {
           CINEMATIC HEADER ACTIONS
       ================================================= */}
 
-      <div className="idea-board-header-actions">
-
-        <button
-          type="button"
-          className="idea-board-action idea-board-action-secondary"
-          onClick={saveBoard}
-          disabled={
-            !ready ||
-            saving ||
-            sending
-          }
-        >
-          {saving
-            ? 'SAVING'
-            : 'SAVE'}
-        </button>
-
-        <button
-          type="button"
-          className="idea-board-action idea-board-action-clear"
-          onClick={clearBoard}
-          disabled={
-            !ready ||
-            sending
-          }
-        >
-          CLEAR
-        </button>
-
-        <button
-          type="button"
-          className="idea-board-action idea-board-action-primary"
-          onClick={sendToOrder}
-          disabled={
-            !ready ||
-            sending
-          }
-        >
-          {sending
-            ? 'SENDING'
-            : 'SEND TO ORDER'}
-        </button>
-
-      </div>
+      
 
       {/* =================================================
           FULLSCREEN TOOLBAR
@@ -765,7 +1142,8 @@ export default function Ideaboard() {
 
           <button
             onClick={() =>
-              (window.location.href = '/')
+              (window.location.href =
+                '/')
             }
           >
             HOME
@@ -796,15 +1174,10 @@ export default function Ideaboard() {
           </button>
 
           <button
-            onClick={clearBoard}
-          >
-            CLEAR
-          </button>
-
-          <button
             onClick={sendToOrder}
+            disabled={sending}
           >
-            ORDER
+            {orderContext ? 'ATTACH TO ORDER' : 'ORDER'}
           </button>
 
         </div>
@@ -814,13 +1187,33 @@ export default function Ideaboard() {
           MAIN WORKSPACE
       ================================================= */}
 
-      <section className="idea-board-workspace">
+      <section
+        ref={workspaceRef}
+        className="idea-board-workspace"
+        onDoubleClick={
+          handleWorkspaceDoubleClick
+        }
+        onPointerDown={
+          handleWorkspacePointerDown
+        }
+        onPointerUp={
+          handleWorkspacePointerUp
+        }
+        onPointerCancel={
+          handleWorkspacePointerUp
+        }
+      >
 
         <div
-          className={`idea-board-frame ${isFullscreen
-            ? 'fullscreen-frame'
-            : ''
-            }`}
+          className={`
+            idea-board-frame
+            ${isFullscreen
+              ? 'fullscreen-frame'
+              : ''}
+            ${paperMode !== 'normal'
+              ? `board-paper-state board-paper-${paperMode}`
+              : ''}
+          `}
           style={{
             '--idea-canvas-bg':
               themes[themeIndex].canvas,
@@ -840,13 +1233,16 @@ export default function Ideaboard() {
 
               initialData={{
                 elements:
-                  savedBoardRef.current.elements,
+                  savedBoardRef.current
+                    .elements,
 
                 appState: {
-                  ...savedBoardRef.current.appState,
+                  ...savedBoardRef.current
+                    .appState,
 
                   viewBackgroundColor:
-                    themes[themeIndex].canvas,
+                    themes[themeIndex]
+                      .canvas,
                 },
 
                 files: {},
@@ -884,6 +1280,116 @@ export default function Ideaboard() {
 
         </div>
 
+        {/* =================================================
+            CRUMPLED PAPER
+        ================================================= */}
+
+        {paperMode !== 'normal' && (
+          <div
+            className={`
+              crumpled-paper-layer
+              crumpled-paper-${paperMode}
+            `}
+          >
+
+            <div
+              className={`
+                crumpled-paper
+                ${
+                  paperHoveringBin
+                    ? 'paper-over-bin'
+                    : ''
+                }
+              `}
+              style={{
+                left: `${paperPosition.x}%`,
+                top: `${paperPosition.y}%`,
+              }}
+              onPointerDown={
+                handlePaperPointerDown
+              }
+              onPointerMove={
+                handlePaperPointerMove
+              }
+              onPointerUp={
+                handlePaperPointerUp
+              }
+              onPointerCancel={
+                handlePaperPointerUp
+              }
+            >
+
+              <div className="paper-fold fold-1" />
+              <div className="paper-fold fold-2" />
+              <div className="paper-fold fold-3" />
+              <div className="paper-fold fold-4" />
+              <div className="paper-fold fold-5" />
+              <div className="paper-fold fold-6" />
+
+              <div className="paper-shadow" />
+
+            </div>
+
+          </div>
+        )}
+
+        {/* =================================================
+            TRASH BIN
+        ================================================= */}
+
+        {paperMode === 'dragging' ||
+          paperMode === 'destroying' ? (
+          <div
+            ref={trashZoneRef}
+            className={`
+              idea-trash-zone
+              ${
+                paperHoveringBin
+                  ? 'trash-zone-active'
+                  : ''
+              }
+              ${
+                paperMode ===
+                'destroying'
+                  ? 'trash-zone-destroying'
+                  : ''
+              }
+            `}
+          >
+
+            <div className="trash-glow" />
+
+            <div className="trash-bin">
+
+              <div className="trash-lid">
+                <span />
+              </div>
+
+              <div className="trash-body">
+                <div className="trash-rib rib-1" />
+                <div className="trash-rib rib-2" />
+                <div className="trash-rib rib-3" />
+              </div>
+
+            </div>
+
+            <div className="trash-label">
+              DROP TO CLEAR
+            </div>
+
+          </div>
+        ) : null}
+
+        {/* =================================================
+            CRUMPLE INSTRUCTION
+        ================================================= */}
+
+        {paperMode === 'normal' && (
+          <div className="crumple-hint">
+            DOUBLE-CLICK THE BOARD TO DISCARD
+          </div>
+        )}
+
       </section>
 
       {/* =================================================
@@ -891,10 +1397,14 @@ export default function Ideaboard() {
       ================================================= */}
 
       <div
-        className={`idea-board-status ${message
-          ? 'idea-board-status-visible'
-          : ''
-          }`}
+        className={`
+          idea-board-status
+          ${
+            message
+              ? 'idea-board-status-visible'
+              : ''
+          }
+        `}
       >
         {message}
       </div>

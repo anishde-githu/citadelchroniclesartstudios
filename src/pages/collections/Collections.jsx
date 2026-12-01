@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { notifyCartUpdated } from '../../lib/cartStorage';
 import './Collections.css';
 
 /* =========================================================
@@ -495,6 +496,7 @@ export default function Collections() {
 
   useEffect(() => {
     localStorage.setItem('likedImages', JSON.stringify(likedImages));
+    notifyCartUpdated();
   }, [likedImages]);
 
   /* ---------------------------------------------------------

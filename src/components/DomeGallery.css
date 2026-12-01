@@ -143,7 +143,7 @@ main.sphere-main {
   position: absolute;
   inset: 0;
   z-index: 10;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(255, 255, 255, 0.55);
   pointer-events: none;
   opacity: 0;
   transition: opacity 500ms ease;
@@ -164,7 +164,7 @@ main.sphere-main {
     transform 500ms ease,
     opacity 500ms ease;
   transform-origin: top left;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 24px 60px -18px rgba(18, 18, 18, 0.5), 0 0 0 1px rgba(201, 162, 77, 0.6);
 }
 
 .viewer .enlarge img {

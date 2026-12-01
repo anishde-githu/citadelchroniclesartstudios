@@ -2063,3 +2063,923 @@ select,
       none !important;
   }
 }
+
+/* =========================================================
+   CRUMPLED PAPER CLEAR SYSTEM
+========================================================= */
+
+.idea-board-workspace {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------
+   NORMAL BOARD
+--------------------------------------------------------- */
+
+.idea-board-frame {
+  transform-origin: center center;
+  transition:
+    transform 0.8s cubic-bezier(.16, 1, .3, 1),
+    filter 0.8s ease,
+    opacity 0.8s ease;
+}
+
+/* ---------------------------------------------------------
+   CRUMPLING
+--------------------------------------------------------- */
+
+.board-paper-crumpling {
+  animation:
+    boardPaperCrumple
+    0.9s cubic-bezier(.7, 0, .2, 1)
+    forwards;
+}
+
+@keyframes boardPaperCrumple {
+
+  0% {
+    transform:
+      perspective(1400px)
+      rotateX(0deg)
+      rotateY(0deg)
+      scale(1);
+
+    filter:
+      brightness(1)
+      contrast(1);
+  }
+
+  20% {
+    transform:
+      perspective(1400px)
+      rotateX(4deg)
+      rotateY(-5deg)
+      skewX(1deg)
+      scale(.98);
+  }
+
+  40% {
+    transform:
+      perspective(1400px)
+      rotateX(-7deg)
+      rotateY(9deg)
+      skewY(-2deg)
+      scale(.91);
+  }
+
+  60% {
+    transform:
+      perspective(1400px)
+      rotateX(13deg)
+      rotateY(-14deg)
+      skewX(-4deg)
+      scale(.72);
+  }
+
+  78% {
+    transform:
+      perspective(1400px)
+      rotateX(-20deg)
+      rotateY(19deg)
+      skewY(5deg)
+      scale(.45);
+  }
+
+  100% {
+    transform:
+      perspective(1400px)
+      rotateX(25deg)
+      rotateY(-28deg)
+      rotateZ(12deg)
+      scale(.08);
+
+    filter:
+      brightness(.65)
+      contrast(1.5);
+  }
+}
+
+/* ---------------------------------------------------------
+   AFTER CRUMPLE
+--------------------------------------------------------- */
+
+.board-paper-dragging {
+  opacity: .12;
+  filter:
+    blur(2px)
+    grayscale(.8);
+  transform:
+    scale(.08)
+    rotate(12deg);
+  pointer-events: none;
+}
+
+.board-paper-destroying {
+  opacity: 0;
+  transform:
+    scale(.03)
+    rotate(40deg);
+  filter:
+    blur(10px)
+    brightness(.2);
+}
+
+/* ---------------------------------------------------------
+   CRUMPLED PAPER LAYER
+--------------------------------------------------------- */
+
+.crumpled-paper-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.crumpled-paper-dragging,
+.crumpled-paper-destroying {
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------
+   PAPER BALL
+--------------------------------------------------------- */
+
+.crumpled-paper {
+  position: absolute;
+
+  width: 105px;
+  height: 105px;
+
+  transform:
+    translate(-50%, -50%)
+    rotate(-13deg);
+
+  border-radius:
+    44% 56% 51% 49%
+    / 51% 44% 56% 49%;
+
+  background:
+    radial-gradient(
+      circle at 30% 25%,
+      #fffef8 0%,
+      #e7e1d5 24%,
+      #c7c0b4 48%,
+      #8d877e 73%,
+      #514d48 100%
+    );
+
+  box-shadow:
+    inset -15px -18px 25px
+      rgba(0, 0, 0, .35),
+
+    inset 13px 9px 19px
+      rgba(255, 255, 255, .65),
+
+    0 25px 50px
+      rgba(0, 0, 0, .55);
+
+  cursor: grab;
+
+  pointer-events: auto;
+
+  touch-action: none;
+
+  transition:
+    left .08s linear,
+    top .08s linear,
+    transform .35s cubic-bezier(.16, 1, .3, 1),
+    width .35s ease,
+    height .35s ease,
+    filter .35s ease;
+}
+
+.crumpled-paper:active {
+  cursor: grabbing;
+}
+
+/* ---------------------------------------------------------
+   PAPER FOLDS
+--------------------------------------------------------- */
+
+.paper-fold {
+  position: absolute;
+  pointer-events: none;
+  opacity: .65;
+}
+
+.fold-1 {
+  width: 90px;
+  height: 17px;
+
+  top: 23px;
+  left: 8px;
+
+  transform:
+    rotate(28deg);
+
+  border-top:
+    3px solid
+    rgba(70, 65, 58, .5);
+
+  border-radius: 50%;
+}
+
+.fold-2 {
+  width: 78px;
+  height: 25px;
+
+  top: 45px;
+  left: 14px;
+
+  transform:
+    rotate(-23deg);
+
+  border-top:
+    4px solid
+    rgba(255, 255, 255, .55);
+
+  border-radius: 50%;
+}
+
+.fold-3 {
+  width: 70px;
+  height: 20px;
+
+  top: 62px;
+  left: 20px;
+
+  transform:
+    rotate(41deg);
+
+  border-top:
+    3px solid
+    rgba(75, 70, 65, .6);
+
+  border-radius: 50%;
+}
+
+.fold-4 {
+  width: 80px;
+  height: 16px;
+
+  top: 35px;
+  left: 10px;
+
+  transform:
+    rotate(72deg);
+
+  border-top:
+    3px solid
+    rgba(255, 255, 255, .4);
+
+  border-radius: 50%;
+}
+
+.fold-5 {
+  width: 72px;
+  height: 18px;
+
+  top: 49px;
+  left: 20px;
+
+  transform:
+    rotate(-65deg);
+
+  border-top:
+    3px solid
+    rgba(60, 56, 51, .45);
+
+  border-radius: 50%;
+}
+
+.fold-6 {
+  width: 55px;
+  height: 12px;
+
+  top: 75px;
+  left: 25px;
+
+  transform:
+    rotate(8deg);
+
+  border-top:
+    2px solid
+    rgba(255, 255, 255, .4);
+
+  border-radius: 50%;
+}
+
+.paper-shadow {
+  position: absolute;
+
+  width: 75px;
+  height: 22px;
+
+  left: 15px;
+  bottom: -26px;
+
+  background:
+    rgba(0, 0, 0, .3);
+
+  filter: blur(10px);
+
+  border-radius: 50%;
+}
+
+/* ---------------------------------------------------------
+   PAPER OVER BIN
+--------------------------------------------------------- */
+
+.paper-over-bin {
+  width: 82px;
+  height: 82px;
+
+  transform:
+    translate(-50%, -50%)
+    rotate(25deg)
+    scale(.8);
+
+  filter:
+    brightness(.8)
+    saturate(.7);
+}
+
+/* ---------------------------------------------------------
+   TRASH BIN
+--------------------------------------------------------- */
+
+.idea-trash-zone {
+  position: absolute;
+
+  left: 50%;
+  bottom: 22px;
+
+  transform:
+    translateX(-50%);
+
+  width: 170px;
+  height: 155px;
+
+  z-index: 110;
+
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+
+  pointer-events: none;
+
+  animation:
+    trashAppear
+    .65s cubic-bezier(.16, 1, .3, 1)
+    both;
+}
+
+@keyframes trashAppear {
+
+  0% {
+    opacity: 0;
+    transform:
+      translateX(-50%)
+      translateY(50px)
+      scale(.5);
+  }
+
+  100% {
+    opacity: 1;
+    transform:
+      translateX(-50%)
+      translateY(0)
+      scale(1);
+  }
+}
+
+/* ---------------------------------------------------------
+   TRASH GLOW
+--------------------------------------------------------- */
+
+.trash-glow {
+  position: absolute;
+
+  width: 130px;
+  height: 80px;
+
+  bottom: 5px;
+
+  background:
+    radial-gradient(
+      ellipse,
+      rgba(200, 169, 110, .28),
+      transparent 70%
+    );
+
+  filter: blur(15px);
+
+  transition:
+    transform .4s ease,
+    opacity .4s ease;
+}
+
+.trash-zone-active .trash-glow {
+  transform:
+    scale(1.45);
+
+  opacity: 1.5;
+}
+
+/* ---------------------------------------------------------
+   BIN
+--------------------------------------------------------- */
+
+.trash-bin {
+  position: relative;
+
+  width: 82px;
+  height: 105px;
+
+  margin-top: 12px;
+
+  transform-origin:
+    bottom center;
+
+  transition:
+    transform .4s cubic-bezier(.16, 1, .3, 1),
+    filter .4s ease;
+}
+
+.trash-zone-active .trash-bin {
+  transform:
+    scale(1.12)
+    rotate(-2deg);
+
+  filter:
+    drop-shadow(
+      0 0 20px
+      rgba(200, 169, 110, .45)
+    );
+}
+
+/* ---------------------------------------------------------
+   BIN LID
+--------------------------------------------------------- */
+
+.trash-lid {
+  position: absolute;
+
+  top: 0;
+  left: -7px;
+
+  width: 96px;
+  height: 16px;
+
+  border-radius:
+    4px 4px 2px 2px;
+
+  background:
+    linear-gradient(
+      180deg,
+      #454545,
+      #171717
+    );
+
+  box-shadow:
+    0 4px 8px
+      rgba(0, 0, 0, .5);
+
+  transform-origin:
+    right bottom;
+
+  transition:
+    transform .4s
+    cubic-bezier(.16, 1, .3, 1);
+}
+
+.trash-zone-active .trash-lid {
+  transform:
+    rotate(-24deg)
+    translateY(-4px);
+}
+
+.trash-lid span {
+  position: absolute;
+
+  left: 36px;
+  top: -6px;
+
+  width: 24px;
+  height: 7px;
+
+  border-radius:
+    4px 4px 0 0;
+
+  background:
+    #292929;
+}
+
+/* ---------------------------------------------------------
+   BIN BODY
+--------------------------------------------------------- */
+
+.trash-body {
+  position: absolute;
+
+  top: 13px;
+  left: 4px;
+
+  width: 74px;
+  height: 91px;
+
+  overflow: hidden;
+
+  border-radius:
+    2px 2px 13px 13px;
+
+  background:
+    linear-gradient(
+      90deg,
+      #141414,
+      #363636 50%,
+      #151515
+    );
+
+  box-shadow:
+    inset 4px 0 7px
+      rgba(255, 255, 255, .08),
+
+    inset -5px 0 8px
+      rgba(0, 0, 0, .5),
+
+    0 16px 25px
+      rgba(0, 0, 0, .5);
+}
+
+.trash-rib {
+  position: absolute;
+
+  top: 5px;
+
+  width: 3px;
+  height: 78px;
+
+  border-radius: 3px;
+
+  background:
+    rgba(0, 0, 0, .38);
+}
+
+.rib-1 {
+  left: 21px;
+}
+
+.rib-2 {
+  left: 36px;
+}
+
+.rib-3 {
+  left: 51px;
+}
+
+/* ---------------------------------------------------------
+   BIN LABEL
+--------------------------------------------------------- */
+
+.trash-label {
+  position: absolute;
+
+  bottom: -1px;
+
+  font-size: 9px;
+
+  letter-spacing: 3px;
+
+  font-weight: 700;
+
+  color:
+    rgba(255, 255, 255, .65);
+
+  white-space: nowrap;
+
+  text-shadow:
+    0 2px 10px
+    rgba(0, 0, 0, .9);
+
+  transition:
+    color .3s ease,
+    transform .3s ease;
+}
+
+.trash-zone-active .trash-label {
+  color: #c8a96e;
+
+  transform:
+    translateY(4px)
+    scale(1.05);
+}
+
+/* ---------------------------------------------------------
+   DESTROYING ANIMATION
+--------------------------------------------------------- */
+
+.trash-zone-destroying
+  .trash-bin {
+  animation:
+    trashShake
+    .75s ease
+    both;
+}
+
+@keyframes trashShake {
+
+  0% {
+    transform:
+      scale(1)
+      rotate(0);
+  }
+
+  20% {
+    transform:
+      scale(1.12)
+      rotate(-5deg);
+  }
+
+  40% {
+    transform:
+      scale(1.08)
+      rotate(5deg);
+  }
+
+  60% {
+    transform:
+      scale(1.1)
+      rotate(-3deg);
+  }
+
+  100% {
+    transform:
+      scale(1)
+      rotate(0);
+  }
+}
+
+/* ---------------------------------------------------------
+   CRUMPLE HINT
+--------------------------------------------------------- */
+
+.crumple-hint {
+  position: absolute;
+
+  left: 50%;
+  bottom: 17px;
+
+  transform:
+    translateX(-50%);
+
+  z-index: 30;
+
+  pointer-events: none;
+
+  font-size: 9px;
+
+  letter-spacing: 3px;
+
+  text-transform: uppercase;
+
+  color:
+    rgba(255, 255, 255, .32);
+
+  opacity: .55;
+
+  transition:
+    opacity .3s ease;
+}
+
+.idea-board-workspace:hover
+  .crumple-hint {
+  opacity: .8;
+}
+
+/* ---------------------------------------------------------
+   HIDE HINT WHEN PAPER SYSTEM ACTIVE
+--------------------------------------------------------- */
+
+.paper-mode-crumpling
+  .crumple-hint,
+.paper-mode-dragging
+  .crumple-hint,
+.paper-mode-destroying
+  .crumple-hint,
+.paper-mode-returning
+  .crumple-hint {
+  display: none;
+}
+
+/* ---------------------------------------------------------
+   MOBILE
+--------------------------------------------------------- */
+
+@media (max-width: 700px) {
+
+  .crumpled-paper {
+    width: 88px;
+    height: 88px;
+  }
+
+  .idea-trash-zone {
+    bottom: 18px;
+
+    transform:
+      translateX(-50%)
+      scale(.9);
+  }
+
+  .crumple-hint {
+    font-size: 7px;
+    letter-spacing: 2px;
+  }
+}
+
+/* ---------------------------------------------------------
+   REDUCED MOTION
+--------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .board-paper-crumpling,
+  .idea-trash-zone,
+  .trash-zone-destroying
+    .trash-bin {
+    animation: none;
+  }
+
+  .crumpled-paper {
+    transition: none;
+  }
+}
+
+/* =========================================================
+   DAY TONE (light Idea Board themes)
+
+   Applied when the active board theme is a light one
+   (data-tone="day"), including the default DAY theme.
+========================================================= */
+
+.idea-board-page[data-tone="day"] {
+  color: #121212;
+  font-family: var(--font-body, inherit);
+}
+
+.idea-board-page[data-tone="day"]::before {
+  background: radial-gradient(ellipse at center, rgba(201, 162, 77, 0.14), transparent 62%);
+}
+
+.idea-board-page[data-tone="day"]::after {
+  background:
+    linear-gradient(90deg, rgba(120, 95, 40, 0.06) 1px, transparent 1px),
+    linear-gradient(rgba(120, 95, 40, 0.06) 1px, transparent 1px);
+}
+
+.idea-board-page[data-tone="day"] .idea-board-header {
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.7), transparent);
+}
+
+.idea-board-page[data-tone="day"] .idea-board-brand-name { color: #121212; }
+.idea-board-page[data-tone="day"] .idea-board-divider { color: rgba(143, 106, 28, 0.55); }
+.idea-board-page[data-tone="day"] .idea-board-page-name { color: #8f6a1c; }
+
+.idea-board-page[data-tone="day"] .idea-board-action {
+  border-color: rgba(120, 95, 40, 0.28);
+  background: rgba(255, 255, 255, 0.8);
+  color: #2b2b27;
+}
+.idea-board-page[data-tone="day"] .idea-board-action:hover:not(:disabled) {
+  box-shadow: 0 8px 24px rgba(60, 44, 10, 0.18);
+}
+.idea-board-page[data-tone="day"] .idea-board-action-secondary {
+  border-color: rgba(120, 95, 40, 0.35);
+  background: rgba(243, 236, 219, 0.8);
+}
+.idea-board-page[data-tone="day"] .idea-board-action-clear {
+  border-color: rgba(180, 70, 60, 0.45);
+  color: #a63a2e;
+  background: rgba(180, 70, 60, 0.07);
+}
+
+.idea-board-page[data-tone="day"] .idea-board-frame {
+  border-color: rgba(201, 162, 77, 0.55);
+  box-shadow: 0 30px 80px -30px rgba(60, 44, 10, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.8);
+}
+.idea-board-page[data-tone="day"] .idea-board-frame-top {
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.85), transparent);
+  color: rgba(18, 18, 18, 0.5);
+}
+.idea-board-page[data-tone="day"] .idea-board-frame-bottom {
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.85), transparent);
+  color: rgba(18, 18, 18, 0.45);
+}
+.idea-board-page[data-tone="day"] .idea-board-status {
+  background: rgba(255, 255, 255, 0.95);
+  color: #8f6a1c;
+  border-color: rgba(201, 162, 77, 0.6);
+}
+.idea-board-page[data-tone="day"] .idea-board-footer { color: rgba(18, 18, 18, 0.4); }
+
+/* top toolbar (glass) */
+.idea-board-page[data-tone="day"] .idea-navbar,
+.idea-board-page[data-tone="day"] .fullscreen-toolbar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.5));
+  -webkit-backdrop-filter: blur(20px) saturate(190%);
+  backdrop-filter: blur(20px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset 0 1.5px 0 #fff,
+    0 0 0 0.5px rgba(18, 18, 18, 0.1),
+    0 16px 36px -12px rgba(88, 64, 14, 0.3);
+}
+
+.idea-board-page[data-tone="day"] .idea-navbar button,
+.idea-board-page[data-tone="day"] .fullscreen-toolbar button {
+  background: rgba(255, 255, 255, 0.75);
+  border-color: rgba(120, 95, 40, 0.25);
+  color: #2b2b27;
+}
+.idea-board-page[data-tone="day"] .idea-navbar button:hover,
+.idea-board-page[data-tone="day"] .fullscreen-toolbar button:hover {
+  background: #f3ecdb;
+  color: #121212;
+  border-color: #c9a24d;
+}
+/* theme + primary buttons keep the theme's own colours */
+.idea-board-page[data-tone="day"] .idea-navbar button:nth-child(4),
+.idea-board-page[data-tone="day"] .fullscreen-toolbar button:nth-child(4),
+.idea-board-page[data-tone="day"] .idea-navbar button:nth-child(7),
+.idea-board-page[data-tone="day"] .fullscreen-toolbar button:nth-child(7) {
+  background: var(--idea-button);
+  color: var(--idea-button-text);
+  border-color: var(--idea-button);
+}
+.idea-board-page[data-tone="day"] .idea-navbar button:nth-child(4):hover,
+.idea-board-page[data-tone="day"] .fullscreen-toolbar button:nth-child(4):hover,
+.idea-board-page[data-tone="day"] .idea-navbar button:nth-child(7):hover,
+.idea-board-page[data-tone="day"] .fullscreen-toolbar button:nth-child(7):hover {
+  background: var(--idea-button-hover);
+  color: var(--idea-button-text);
+  border-color: var(--idea-button-hover);
+}
+/* tinted action buttons: darker text so they read on a light bar */
+.idea-board-page[data-tone="day"] .idea-navbar button:nth-child(2),
+.idea-board-page[data-tone="day"] .fullscreen-toolbar button:nth-child(2) { color: #1f5f8b; background: rgba(70, 130, 180, 0.12); }
+.idea-board-page[data-tone="day"] .idea-navbar button:nth-child(3),
+.idea-board-page[data-tone="day"] .fullscreen-toolbar button:nth-child(3) { color: #5c3a8c; background: rgba(150, 110, 200, 0.12); }
+.idea-board-page[data-tone="day"] .idea-navbar button:nth-child(5),
+.idea-board-page[data-tone="day"] .fullscreen-toolbar button:nth-child(5) { color: #1f6a43; background: rgba(60, 170, 110, 0.12); }
+.idea-board-page[data-tone="day"] .idea-navbar button:nth-child(6),
+.idea-board-page[data-tone="day"] .fullscreen-toolbar button:nth-child(6) { color: #a63a2e; background: rgba(200, 60, 60, 0.1); }
+
+.idea-board-page[data-tone="day"] .trash-label { color: rgba(18, 18, 18, 0.6); text-shadow: none; }
+.idea-board-page[data-tone="day"] .trash-zone-active .trash-label { color: #8f6a1c; }
+.idea-board-page[data-tone="day"] .crumple-hint { color: rgba(18, 18, 18, 0.45); }
+
+.idea-order-context-pill {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9998;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(18, 18, 18, 0.78);
+  border: 1px solid rgba(201, 162, 77, 0.45);
+  color: #f3ecdb;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(12px);
+  white-space: nowrap;
+}
+.idea-order-context-pill strong { color: #e6c978; font-weight: 600; }
+.idea-order-context-pill button {
+  background: none;
+  border: 1px solid rgba(201, 162, 77, 0.5);
+  color: #e6c978;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+.idea-order-context-pill button:hover {
+  background: #c9a24d;
+  color: #121212;
+}
+.idea-board-page[data-tone="day"] .idea-order-context-pill {
+  background: rgba(255, 255, 255, 0.88);
+  color: #3a3a36;
+  border-color: rgba(143, 106, 28, 0.4);
+}
+.idea-board-page[data-tone="day"] .idea-order-context-pill strong { color: #8f6a1c; }
+.idea-board-page[data-tone="day"] .idea-order-context-pill button { color: #8f6a1c; border-color: #c9a24d; }
+.idea-board-page[data-tone="day"] .idea-order-context-pill button:hover { color: #121212; }

@@ -1,0 +1,50 @@
+.scroll-velocity {
+  overflow: hidden;
+  padding: 18px 0;
+  border-block: 1px solid var(--c-line);
+  background: var(--c-paper);
+}
+
+.scroll-velocity-row {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.scroll-velocity-row + .scroll-velocity-row {
+  margin-top: 6px;
+}
+
+.scroll-velocity-track {
+  display: inline-flex;
+  will-change: transform;
+}
+
+.scroll-velocity-half {
+  display: inline-flex;
+  flex: none;
+}
+
+.scroll-velocity-half span {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(40px, 7vw, 92px);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--c-ink);
+}
+
+.scroll-velocity-row:nth-child(even) .scroll-velocity-half span {
+  font-style: italic;
+  color: var(--c-gold-deep);
+}
+
+.scroll-velocity-dot {
+  display: inline-block;
+  width: 0.16em;
+  height: 0.16em;
+  margin: 0 0.55em;
+  border-radius: 50%;
+  background: var(--c-gold);
+}

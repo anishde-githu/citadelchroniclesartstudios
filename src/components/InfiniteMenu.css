@@ -1,200 +1,1431 @@
-/* Note: this CSS is only an example, you can overlay whatever you want using the activeItem logic */
+/* =========================================================
+   CITADEL INFINITE MENU
+   ACCORDION GALLERY → FOUR CORNERS
+========================================================= */
 
-#infinite-grid-menu-canvas {
-  cursor: grab;
+.finite-menu {
+  --finite-background: #000;
+  --menu-scale: 1;
+
+  position: relative;
   width: 100%;
   height: 100%;
+  min-height: 100vh;
+
   overflow: hidden;
-  position: relative;
-  outline: none;
-}
 
-#infinite-grid-menu-canvas:active {
-  cursor: grabbing;
-}
+  background:
+    radial-gradient(
+      circle at center,
+      #151515 0%,
+      #050505 42%,
+      #000 100%
+    );
 
-.action-button {
-  position: absolute;
-  left: 50%;
-  z-index: 10;
-  width: 60px;
-  height: 60px;
-  display: grid;
-  place-items: center;
-  background: #5227ff;
-  border: none;
-  border-radius: 50%;
-  cursor: pointer;
-  border: 5px solid var(--infinite-menu-background, #000);
-}
-
-.face-title {
-  user-select: none;
-  position: absolute;
-  font-weight: 900;
-  font-size: 3rem;
-  left: 1.6em;
-  top: 50%;
-}
-
-.action-button-icon {
-  user-select: none;
-  position: relative;
   color: #fff;
-  top: 2px;
-  font-size: 26px;
-}
 
-.face-title {
-  position: absolute;
-  top: 50%;
-  transform: translate(20%, -50%);
-}
+  isolation: isolate;
 
-.face-title.active {
-  opacity: 1;
-  transform: translate(20%, -50%);
-  pointer-events: auto;
-  transition: 0.5s ease;
-}
-
-.face-title.inactive {
-  pointer-events: none;
-  opacity: 0;
-  transition: 0.1s ease;
-}
-
-.face-description {
   user-select: none;
+  -webkit-user-select: none;
+
+  overscroll-behavior: contain;
+
+  font-family: inherit;
+}
+
+
+/* =========================================================
+   INITIAL ACCORDION PORTAL
+========================================================= */
+
+.accordion-portal {
   position: absolute;
-  max-width: 10ch;
-  top: 50%;
-  font-size: 1.2rem;
-  right: 1%;
-  transform: translate(0, -50%);
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  margin: 0;
+  padding: 0;
+
+  border: 0;
+  border-radius: 0;
+
+  background: #000;
+
+  overflow: hidden;
+
+  cursor: pointer;
+
+  appearance: none;
+  -webkit-appearance: none;
+
+  transform-origin: center center;
+
+  z-index: 10;
+
+  transition:
+    transform 0.72s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.72s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.face-description.active {
-  opacity: 1;
-  transform: translate(-90%, -50%);
-  pointer-events: auto;
-  transition: 0.5s ease;
+
+/* =========================================================
+   ACCORDION GALLERY CONTAINER
+========================================================= */
+
+.accordion-portal__gallery {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+
+  transform-origin: center center;
+
+  transition:
+    transform 0.72s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.72s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.face-description.inactive {
+
+/*
+   The actual React Bits gallery fills the portal.
+*/
+
+.accordion-portal__gallery .accordion-gallery {
+  width: 100% !important;
+  height: 100% !important;
+
+  max-width: none !important;
+
+  gap: 8px !important;
+
+  border-radius: 0 !important;
+
+  perspective: 1800px;
+}
+
+
+/*
+   Override panel radius because this is
+   the large cinematic portal.
+*/
+
+.accordion-portal__gallery .ag-panel {
+  border-radius: 0 !important;
+
+  box-shadow: none;
+
+  background: #030303;
+
+  transition:
+    box-shadow 0.4s ease;
+}
+
+
+/*
+   Make the images feel more cinematic.
+*/
+
+.accordion-portal__gallery .ag-panel__media {
+  height: 100%;
+
+  filter:
+    grayscale(var(--ag-gray))
+    contrast(1.08)
+    brightness(0.8);
+}
+
+
+.accordion-portal__gallery .ag-panel__media img {
+  object-fit: cover;
+
+  transform: scale(1.02);
+
+  transition:
+    transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+
+/* =========================================================
+   CINEMATIC VIGNETTE
+========================================================= */
+
+.accordion-portal__vignette {
+  position: absolute;
+  inset: 0;
+
   pointer-events: none;
-  transform: translate(-60%, -50%);
-  opacity: 0;
-  transition: 0.1s ease;
+
+  z-index: 5;
+
+  background:
+    radial-gradient(
+      ellipse at center,
+      transparent 28%,
+      rgba(0, 0, 0, 0.15) 50%,
+      rgba(0, 0, 0, 0.72) 100%
+    );
+
+  opacity: 0.9;
 }
 
-.action-button {
+
+/* =========================================================
+   EDGE GLOW
+========================================================= */
+
+.accordion-portal__edge-glow {
   position: absolute;
+  inset: 0;
+
+  pointer-events: none;
+
+  z-index: 6;
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+
+  box-shadow:
+    inset 0 0 100px rgba(0, 0, 0, 0.85),
+    inset 0 0 25px rgba(255, 255, 255, 0.025);
+}
+
+
+/* =========================================================
+   ENTER HINT
+========================================================= */
+
+.accordion-portal__hint {
+  position: absolute;
+
   left: 50%;
-}
+  top: 50%;
 
-.action-button.active {
-  bottom: 3.8em;
-  transform: translateX(-50%) scale(1);
-  opacity: 1;
-  pointer-events: auto;
-  transition: 0.5s ease;
-}
+  transform:
+    translate(-50%, -50%);
 
-.action-button.inactive {
-  bottom: -80px;
-  transform: translateX(-50%) scale(0);
-  opacity: 0;
+  z-index: 20;
+
+  display: flex;
+  align-items: center;
+
+  gap: 14px;
+
+  padding: 10px 18px;
+
+  color: rgba(255, 255, 255, 0.82);
+
+  font-size: 9px;
+  font-weight: 600;
+
+  letter-spacing: 0.42em;
+
+  white-space: nowrap;
+
   pointer-events: none;
-  transition: 0.1s ease;
+
+  opacity: 0;
+
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
 }
 
-@media (max-width: 1500px) {
-  .face-title,
-  .face-description {
-    display: none;
+
+.accordion-portal:hover
+  .accordion-portal__hint {
+  opacity: 1;
+
+  transform:
+    translate(-50%, -50%)
+    translateY(-2px);
+}
+
+
+.accordion-portal__hint-line {
+  width: 28px;
+  height: 1px;
+
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.75)
+    );
+}
+
+
+.accordion-portal__hint-line:last-child {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.75),
+      transparent
+    );
+}
+
+
+/* =========================================================
+   STRONG PRESS ANIMATION
+========================================================= */
+
+.accordion-portal--pressing {
+  animation:
+    accordionStrongPress
+    0.72s
+    cubic-bezier(0.16, 1, 0.3, 1)
+    forwards;
+
+  pointer-events: none;
+}
+
+
+.accordion-portal--pressing
+  .accordion-portal__gallery {
+  animation:
+    accordionGalleryPress
+    0.72s
+    cubic-bezier(0.16, 1, 0.3, 1)
+    forwards;
+}
+
+
+.accordion-portal--pressing
+  .accordion-portal__vignette {
+  animation:
+    accordionVignettePress
+    0.72s
+    ease
+    forwards;
+}
+
+
+@keyframes accordionStrongPress {
+  0% {
+    transform:
+      scale(1)
+      translateZ(0);
+
+    filter:
+      brightness(1);
+  }
+
+  20% {
+    transform:
+      scale(0.985)
+      translateZ(0);
+
+    filter:
+      brightness(0.72);
+  }
+
+  45% {
+    transform:
+      scale(0.94)
+      translateZ(0);
+
+    filter:
+      brightness(0.5);
+  }
+
+  72% {
+    transform:
+      scale(0.74)
+      translateZ(0);
+
+    filter:
+      brightness(0.22);
+  }
+
+  100% {
+    transform:
+      scale(0.22)
+      translateZ(0);
+
+    filter:
+      brightness(0);
   }
 }
-/* =========================================
-   FINITE PORTAL NAVIGATION
-========================================= */
 
-.portal-hit-area {
+
+@keyframes accordionGalleryPress {
+  0% {
+    transform:
+      scale(1)
+      rotateX(0deg)
+      rotateY(0deg);
+  }
+
+  25% {
+    transform:
+      scale(0.97)
+      rotateX(1deg)
+      rotateY(-1deg);
+  }
+
+  55% {
+    transform:
+      scale(0.86)
+      rotateX(4deg)
+      rotateY(-3deg);
+  }
+
+  100% {
+    transform:
+      scale(0.35)
+      rotateX(9deg)
+      rotateY(-8deg);
+  }
+}
+
+
+@keyframes accordionVignettePress {
+  0% {
+    opacity: 0.9;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 1;
+    background:
+      radial-gradient(
+        circle,
+        rgba(0, 0, 0, 0.98),
+        #000 70%
+      );
+  }
+}
+
+
+/* =========================================================
+   FOUR CORNER NAVIGATION
+========================================================= */
+
+.corner-navigation {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      circle at center,
+      #111 0%,
+      #050505 38%,
+      #000 75%
+    );
+
+  z-index: 20;
+
+  animation:
+    navigationReveal
+    0.9s
+    cubic-bezier(0.16, 1, 0.3, 1)
+    forwards;
+}
+
+
+@keyframes navigationReveal {
+  0% {
+    opacity: 0;
+  }
+
+  35% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+
+/* =========================================================
+   FOUR PANEL GRID
+========================================================= */
+
+.corner-grid {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+}
+
+
+/* =========================================================
+   CORNER PANEL
+========================================================= */
+
+.corner-panel {
   position: absolute;
 
-  left: 50%;
-  top: 50%;
+  width: 44vw;
+  height: 43vh;
 
-  width: 180px;
-  height: 180px;
-
-  transform: translate(-50%, -50%);
-
-  border: none;
-  border-radius: 50%;
-
-  background: transparent;
-
-  cursor: pointer;
-
-  z-index: 30;
+  min-width: 280px;
+  min-height: 220px;
 
   padding: 0;
 
-  outline: none;
+  border: 1px solid
+    rgba(255, 255, 255, 0.11);
 
-  -webkit-tap-highlight-color: transparent;
-}
+  overflow: hidden;
 
-.portal-hit-area:focus {
-  outline: none;
-}
+  background: #080808;
 
-
-/* =========================================
-   PORTAL TITLE
-========================================= */
-
-.portal-label {
-  position: absolute;
-
-  left: 40px;
-  bottom: 35px;
-
-  z-index: 31;
+  color: #fff;
 
   cursor: pointer;
 
-  color: #ffffff;
+  appearance: none;
+  -webkit-appearance: none;
 
-  user-select: none;
+  transform-origin: center center;
+
+  box-shadow:
+    0 25px 80px rgba(0, 0, 0, 0.5);
+
+  transition:
+    width 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    height 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.55s ease,
+    filter 0.55s ease,
+    border-color 0.55s ease,
+    box-shadow 0.55s ease;
+
+  will-change:
+    transform,
+    width,
+    height;
 }
 
-.portal-label h2 {
-  margin: 0;
 
-  font-size: 42px;
+/* =========================================================
+   INITIAL CORNER POSITIONS
+========================================================= */
+
+.corner-0 {
+  left: 3.5vw;
+  top: 4vh;
+
+  transform:
+    translate(-30%, -30%)
+    scale(0.48)
+    rotate(-3deg);
+}
+
+
+.corner-1 {
+  right: 3.5vw;
+  top: 4vh;
+
+  transform:
+    translate(30%, -30%)
+    scale(0.48)
+    rotate(3deg);
+}
+
+
+.corner-2 {
+  left: 3.5vw;
+  bottom: 4vh;
+
+  transform:
+    translate(-30%, 30%)
+    scale(0.48)
+    rotate(3deg);
+}
+
+
+.corner-3 {
+  right: 3.5vw;
+  bottom: 4vh;
+
+  transform:
+    translate(30%, 30%)
+    scale(0.48)
+    rotate(-3deg);
+}
+
+
+/* =========================================================
+   OPENING ANIMATION
+========================================================= */
+
+.corner-navigation
+  .corner-panel {
+  animation:
+    cornerPanelReveal
+    0.9s
+    cubic-bezier(0.16, 1, 0.3, 1)
+    forwards;
+}
+
+
+.corner-0 {
+  animation-delay: 0.02s !important;
+}
+
+
+.corner-1 {
+  animation-delay: 0.09s !important;
+}
+
+
+.corner-2 {
+  animation-delay: 0.16s !important;
+}
+
+
+.corner-3 {
+  animation-delay: 0.23s !important;
+}
+
+
+@keyframes cornerPanelReveal {
+  0% {
+    opacity: 0;
+
+    transform:
+      translate(0, 0)
+      scale(0.05)
+      rotate(0deg);
+  }
+
+  35% {
+    opacity: 1;
+
+    transform:
+      translate(0, 0)
+      scale(0.5)
+      rotate(0deg);
+  }
+
+  70% {
+    transform:
+      translate(0, 0)
+      scale(1.04)
+      rotate(0deg);
+  }
+
+  100% {
+    opacity: 1;
+
+    transform:
+      translate(0, 0)
+      scale(1)
+      rotate(0deg);
+  }
+}
+
+
+/*
+   Override the final transforms after
+   the entrance animation.
+*/
+
+.corner-0 {
+  left: 3.5vw;
+  top: 4vh;
+}
+
+
+.corner-1 {
+  right: 3.5vw;
+  top: 4vh;
+}
+
+
+.corner-2 {
+  left: 3.5vw;
+  bottom: 4vh;
+}
+
+
+.corner-3 {
+  right: 3.5vw;
+  bottom: 4vh;
+}
+
+
+/* =========================================================
+   ACTIVE PANEL
+========================================================= */
+
+.corner-panel.is-active {
+  width: 48vw;
+  height: 47vh;
+
+  z-index: 8;
+
+  border-color:
+    rgba(255, 255, 255, 0.42);
+
+  box-shadow:
+    0 35px 100px rgba(0, 0, 0, 0.7),
+    0 0 0 1px
+      rgba(255, 255, 255, 0.04);
+
+  filter: brightness(1.08);
+}
+
+
+/*
+   Give each active panel a subtle directional
+   movement so it feels like the interface
+   follows the cursor.
+*/
+
+.direction-up-left
+  .corner-0.is-active {
+  transform:
+    translate(0, 0)
+    scale(1.035)
+    rotate(-0.6deg);
+}
+
+
+.direction-up-right
+  .corner-1.is-active {
+  transform:
+    translate(0, 0)
+    scale(1.035)
+    rotate(0.6deg);
+}
+
+
+.direction-down-left
+  .corner-2.is-active {
+  transform:
+    translate(0, 0)
+    scale(1.035)
+    rotate(0.6deg);
+}
+
+
+.direction-down-right
+  .corner-3.is-active {
+  transform:
+    translate(0, 0)
+    scale(1.035)
+    rotate(-0.6deg);
+}
+
+
+/* =========================================================
+   INACTIVE PANELS
+========================================================= */
+
+.corner-panel.is-inactive {
+  opacity: 0.58;
+
+  filter:
+    brightness(0.52)
+    saturate(0.65);
+
+  transform:
+    scale(0.96);
+}
+
+
+.corner-panel.is-inactive:hover {
+  opacity: 0.8;
+
+  filter:
+    brightness(0.72)
+    saturate(0.8);
+}
+
+
+/* =========================================================
+   CORNER IMAGE
+========================================================= */
+
+.corner-image {
+  position: absolute;
+  inset: 0;
+
+  background-image:
+    var(--panel-image);
+
+  background-size: cover;
+  background-position: center;
+
+  transform:
+    scale(1.02);
+
+  transition:
+    transform 1.2s
+      cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.7s ease;
+}
+
+
+.corner-panel.is-active
+  .corner-image {
+  transform:
+    scale(1.07);
+
+  filter:
+    contrast(1.08)
+    brightness(1.05);
+}
+
+
+.corner-panel.is-inactive
+  .corner-image {
+  transform:
+    scale(1.02);
+}
+
+
+/* =========================================================
+   IMAGE DARKENING
+========================================================= */
+
+.corner-dark {
+  position: absolute;
+  inset: 0;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.08) 0%,
+      rgba(0, 0, 0, 0.2) 35%,
+      rgba(0, 0, 0, 0.84) 100%
+    );
+
+  pointer-events: none;
+}
+
+
+/* =========================================================
+   PANEL NUMBER
+========================================================= */
+
+.corner-number {
+  position: absolute;
+
+  top: 22px;
+  left: 24px;
+
+  z-index: 3;
+
+  font-family:
+    'Arial Narrow',
+    Arial,
+    sans-serif;
+
+  font-size: 10px;
+  font-weight: 600;
+
+  letter-spacing: 0.32em;
+
+  color:
+    rgba(255, 255, 255, 0.72);
+}
+
+
+/* =========================================================
+   PANEL CONTENT
+========================================================= */
+
+.corner-content {
+  position: absolute;
+
+  left: 25px;
+  right: 25px;
+  bottom: 25px;
+
+  z-index: 3;
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  text-align: left;
+}
+
+
+.corner-title {
+  display: block;
+
+  font-family:
+    'Arial Narrow',
+    Arial,
+    sans-serif;
+
+  font-size:
+    clamp(20px, 2.3vw, 38px);
+
+  font-weight: 500;
 
   line-height: 1;
 
-  font-weight: 800;
+  letter-spacing:
+    0.08em;
 
-  letter-spacing: 3px;
-
-  text-transform: uppercase;
+  color: #fff;
 
   text-shadow:
-    0 2px 20px rgba(0, 0, 0, 0.9);
+    0 3px 20px rgba(0, 0, 0, 0.8);
 }
 
-.portal-label p {
-  margin: 8px 0 0;
 
-  font-size: 11px;
+.corner-description {
+  display: block;
 
-  letter-spacing: 3px;
+  margin-top: 9px;
+
+  max-width: 300px;
+
+  font-size: 10px;
+
+  line-height: 1.5;
+
+  letter-spacing: 0.12em;
 
   text-transform: uppercase;
 
-  opacity: 0.6;
+  color:
+    rgba(255, 255, 255, 0.65);
+
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease;
+}
+
+
+.corner-panel.is-inactive
+  .corner-description {
+  opacity: 0.45;
+}
+
+
+/* =========================================================
+   GOLD ACCENT LINE
+========================================================= */
+
+.corner-line {
+  position: absolute;
+
+  left: 25px;
+  bottom: 22px;
+
+  width: 34px;
+  height: 1px;
+
+  background:
+    rgba(255, 255, 255, 0.85);
+
+  transform:
+    translateY(-53px);
+
+  transform-origin: left;
+
+  transition:
+    width 0.5s
+      cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+
+.corner-panel.is-active
+  .corner-line {
+  width: 70px;
+}
+
+
+/* =========================================================
+   ARROW
+========================================================= */
+
+.corner-arrow {
+  position: absolute;
+
+  right: 23px;
+  bottom: 21px;
+
+  z-index: 4;
+
+  width: 34px;
+  height: 34px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border:
+    1px solid rgba(255, 255, 255, 0.25);
+
+  border-radius: 50%;
+
+  font-size: 15px;
+
+  color: #fff;
+
+  opacity: 0;
+
+  transform:
+    translate(8px, 8px);
+
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s
+      cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+
+.corner-panel.is-active
+  .corner-arrow {
+  opacity: 1;
+
+  transform:
+    translate(0, 0);
+}
+
+
+/* =========================================================
+   CENTER
+========================================================= */
+
+.navigation-center {
+  position: absolute;
+
+  left: 50%;
+  top: 50%;
+
+  width: 84px;
+  height: 84px;
+
+  transform:
+    translate(-50%, -50%);
+
+  z-index: 15;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  pointer-events: none;
+}
+
+
+.center-square {
+  position: relative;
+
+  width: 42px;
+  height: 42px;
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.25);
+
+  transform:
+    rotate(45deg);
+
+  transition:
+    transform 0.7s
+      cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.5s ease;
+}
+
+
+.center-square span {
+  position: absolute;
+
+  width: 4px;
+  height: 4px;
+
+  background: #fff;
+
+  opacity: 0.65;
+}
+
+
+.center-square span:nth-child(1) {
+  left: -2px;
+  top: -2px;
+}
+
+
+.center-square span:nth-child(2) {
+  right: -2px;
+  top: -2px;
+}
+
+
+.center-square span:nth-child(3) {
+  left: -2px;
+  bottom: -2px;
+}
+
+
+.center-square span:nth-child(4) {
+  right: -2px;
+  bottom: -2px;
+}
+
+
+.corner-navigation:hover
+  .center-square {
+  transform:
+    rotate(135deg)
+    scale(1.08);
+
+  border-color:
+    rgba(255, 255, 255, 0.55);
+}
+
+
+/* =========================================================
+   CURRENT SECTION TITLE
+========================================================= */
+
+.navigation-title {
+  position: absolute;
+
+  left: 50%;
+  bottom: 30px;
+
+  transform:
+    translateX(-50%);
+
+  z-index: 15;
+
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  pointer-events: none;
+
+  white-space: nowrap;
+}
+
+
+.navigation-title span {
+  font-size: 9px;
+
+  letter-spacing: 0.2em;
+
+  color:
+    rgba(255, 255, 255, 0.4);
+}
+
+
+.navigation-title strong {
+  font-size: 10px;
+
+  font-weight: 500;
+
+  letter-spacing: 0.24em;
+
+  color:
+    rgba(255, 255, 255, 0.8);
+}
+
+
+/* =========================================================
+   CLOSE / RETURN BUTTON
+========================================================= */
+
+.navigation-close {
+  position: absolute;
+
+  top: 28px;
+  right: 30px;
+
+  z-index: 30;
+
+  width: 38px;
+  height: 38px;
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.22);
+
+  border-radius: 50%;
+
+  background:
+    rgba(0, 0, 0, 0.25);
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.3s ease,
+    background 0.3s ease,
+    transform 0.4s ease;
+
+  appearance: none;
+}
+
+
+.navigation-close:hover {
+  border-color:
+    rgba(255, 255, 255, 0.65);
+
+  background:
+    rgba(255, 255, 255, 0.08);
+
+  transform:
+    rotate(90deg);
+}
+
+
+.navigation-close span {
+  position: absolute;
+
+  left: 50%;
+  top: 50%;
+
+  width: 13px;
+  height: 1px;
+
+  background: #fff;
+}
+
+
+.navigation-close span:first-child {
+  transform:
+    translate(-50%, -50%)
+    rotate(45deg);
+}
+
+
+.navigation-close span:last-child {
+  transform:
+    translate(-50%, -50%)
+    rotate(-45deg);
+}
+
+
+/* =========================================================
+   INSTRUCTION
+========================================================= */
+
+.navigation-instruction {
+  position: absolute;
+
+  left: 30px;
+  bottom: 31px;
+
+  z-index: 15;
+
+  font-size: 8px;
+
+  letter-spacing: 0.25em;
+
+  color:
+    rgba(255, 255, 255, 0.35);
+
+  pointer-events: none;
+}
+
+
+/* =========================================================
+   OPEN / MOVEMENT STATE
+========================================================= */
+
+.navigation-opening
+  .corner-panel {
+  transition-duration:
+    0.42s;
+}
+
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+.corner-panel:focus-visible,
+.navigation-close:focus-visible,
+.accordion-portal:focus-visible {
+  outline:
+    1px solid rgba(255, 255, 255, 0.8);
+
+  outline-offset: 4px;
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 900px) {
+
+  .accordion-portal__hint {
+    opacity: 0.7;
+  }
+
+  .corner-panel {
+    width: 43vw;
+    height: 38vh;
+
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .corner-panel.is-active {
+    width: 47vw;
+    height: 42vh;
+  }
+
+  .corner-0,
+  .corner-1 {
+    top: 7vh;
+  }
+
+  .corner-2,
+  .corner-3 {
+    bottom: 7vh;
+  }
+
+  .corner-0,
+  .corner-2 {
+    left: 3vw;
+  }
+
+  .corner-1,
+  .corner-3 {
+    right: 3vw;
+  }
+
+  .corner-title {
+    font-size: 20px;
+  }
+
+  .corner-description {
+    font-size: 8px;
+  }
+
+  .navigation-instruction {
+    display: none;
+  }
+}
+
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 520px) {
+
+  .accordion-portal__gallery
+    .accordion-gallery {
+    flex-direction: row !important;
+
+    height: 100% !important;
+  }
+
+  .accordion-portal__gallery
+    .ag-panel {
+    min-height: 0 !important;
+
+    height: 100% !important;
+  }
+
+  .corner-panel {
+    width: 46vw;
+    height: 36vh;
+  }
+
+  .corner-panel.is-active {
+    width: 49vw;
+    height: 40vh;
+  }
+
+  .corner-0,
+  .corner-1 {
+    top: 9vh;
+  }
+
+  .corner-2,
+  .corner-3 {
+    bottom: 9vh;
+  }
+
+  .corner-number {
+    top: 14px;
+    left: 15px;
+  }
+
+  .corner-content {
+    left: 15px;
+    right: 15px;
+    bottom: 16px;
+  }
+
+  .corner-title {
+    font-size: 16px;
+  }
+
+  .corner-description {
+    display: none;
+  }
+
+  .corner-line {
+    left: 15px;
+    bottom: 15px;
+  }
+
+  .corner-arrow {
+    right: 14px;
+    bottom: 14px;
+
+    width: 28px;
+    height: 28px;
+  }
+
+  .navigation-center {
+    width: 60px;
+    height: 60px;
+  }
+
+  .center-square {
+    width: 30px;
+    height: 30px;
+  }
+
+  .navigation-title {
+    bottom: 17px;
+  }
+
+  .navigation-close {
+    top: 18px;
+    right: 18px;
+  }
+}
+
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .accordion-portal,
+  .accordion-portal__gallery,
+  .corner-panel,
+  .corner-image,
+  .center-square,
+  .navigation-close {
+    animation: none !important;
+
+    transition:
+      none !important;
+  }
 }

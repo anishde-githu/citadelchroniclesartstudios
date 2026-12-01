@@ -1,0 +1,48 @@
+/* About / Contact / Services / Artists / Cart — `pp-` prefix */
+.pp-page { min-height: 100vh; background: var(--c-paper); padding: 130px clamp(18px, 5vw, 72px) 0; color: var(--c-ink); }
+.pp-wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 48px; padding-bottom: 80px; }
+.pp-head { text-align: center; display: grid; gap: 12px; justify-items: center; max-width: 760px; margin: 0 auto; }
+.pp-head h1 { font-family: var(--font-display); font-weight: 500; font-size: clamp(2.6rem, 7vw, 4.4rem); margin: 0; line-height: 1; }
+.pp-head p { color: var(--c-muted); margin: 0; font-size: 1.08rem; }
+.pp-rule { width: 64px; height: 1px; background: var(--c-gold); }
+.pp-split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 5vw, 64px); align-items: center; }
+.pp-split img { width: 100%; max-height: 520px; object-fit: cover; border: 1px solid var(--c-line); }
+.pp-prose { display: grid; gap: 16px; font-size: 1.05rem; line-height: 1.75; color: var(--c-ink-2); }
+.pp-prose p { margin: 0; }
+.pp-prose p:first-child { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.4; color: var(--c-ink); }
+.pp-trio { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.pp-block { border: 1px solid var(--c-line); background: #fff; padding: 26px; display: grid; gap: 10px; align-content: start; }
+.pp-block h3 { font-family: var(--font-display); font-weight: 500; font-size: 1.5rem; margin: 0; color: var(--c-gold-deep); }
+.pp-block p { margin: 0; line-height: 1.7; color: var(--c-ink-2); white-space: pre-line; }
+.pp-h2 { font-family: var(--font-display); font-weight: 500; font-size: 2rem; margin: 0 0 18px; padding-bottom: 10px; border-bottom: 1px solid var(--c-line); }
+.pp-grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.pp-card { border: 1px solid var(--c-line); background: #fff; display: grid; align-content: start; text-decoration: none; color: inherit; transition: border-color .25s, transform .35s var(--ease-out); }
+.pp-card:hover { border-color: var(--c-gold); transform: translateY(-3px); }
+.pp-card img { width: 100%; aspect-ratio: 4/3; object-fit: cover; background: var(--c-sand); }
+.pp-card .pp-card-body { padding: 18px 20px 22px; display: grid; gap: 8px; }
+.pp-card h3 { font-family: var(--font-display); font-weight: 500; font-size: 1.5rem; margin: 0; }
+.pp-card p { margin: 0; color: var(--c-muted); font-size: .95rem; line-height: 1.6; }
+.pp-tag { font-size: .66rem; letter-spacing: .2em; text-transform: uppercase; color: var(--c-gold-deep); }
+.pp-price { font-weight: 600; color: var(--c-ink); }
+.pp-person { text-align: center; } .pp-person img { aspect-ratio: 1; border-radius: 0; }
+.pp-contact { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.pp-contact a { color: var(--c-gold-deep); }
+.pp-cta { text-align: center; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.pp-socials { display: flex; gap: 10px; justify-content: center; }
+.pp-empty { text-align: center; color: var(--c-muted); padding: 40px 0; }
+.pp-liked { position: relative; } .pp-liked button { position: absolute; top: 10px; right: 10px; }
+@media (max-width: 760px) {
+  .pp-split { grid-template-columns: minmax(0, 1fr); }
+  .pp-page { padding-top: 108px; }
+  .pp-wrap { gap: 36px; padding-bottom: 60px; }
+}
+
+@media (max-width: 480px) {
+  .pp-page { padding: 104px 16px 0; }
+  .pp-wrap { gap: 30px; padding-bottom: 48px; }
+  .pp-head h1 { font-size: clamp(2.35rem, 11vw, 3.3rem); }
+  .pp-head p { font-size: 1rem; line-height: 1.6; }
+  .pp-block { padding: 20px; }
+  .pp-card .pp-card-body { padding: 16px; }
+  .pp-cta { align-items: stretch; }
+}

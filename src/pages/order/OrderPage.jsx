@@ -1,140 +1,408 @@
-import React, { useState } from "react";
-import { OrderProvider, useOrder } from "./state/OrderContext.jsx";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Layers, RotateCcw } from "lucide-react";
+import "./order.css";
+
 import Rail from "./components/Rail.jsx";
 import TopBar from "./components/TopBar.jsx";
 import FooterNav from "./components/FooterNav.jsx";
-import "./order.css";
+import CategoryShowcase from "./components/CategoryShowcase.jsx";
+import DynamicStepRenderer from "./components/DynamicStepRenderer.jsx";
+import IdeaBoardStep from "./components/IdeaBoardStep.jsx";
+import CustomerDetailsStep from "./components/CustomerDetailsStep.jsx";
+import OrderReviewStep from "./components/OrderReviewStep.jsx";
+import OrderConfirmationStep from "./components/OrderConfirmationStep.jsx";
 
-import StoryPage from "./chapters/StoryPage.jsx";
-import CustomerPage from "./chapters/CustomerPage.jsx";
-import OrderTypePage from "./chapters/OrderTypePage.jsx";
-import CreativePage from "./chapters/CreativePage.jsx";
-import ReferencesPage from "./chapters/ReferencesPage.jsx";
-import InspirationPage from "./chapters/InspirationPage.jsx";
-import AnalysisPage from "./chapters/AnalysisPage.jsx";
-import ConceptPage from "./chapters/ConceptPage.jsx";
-import SizeFormatPage from "./chapters/SizeFormatPage.jsx";
-import BudgetPage from "./chapters/BudgetPage.jsx";
-import DeadlinePage from "./chapters/DeadlinePage.jsx";
-import DeliveryPage from "./chapters/DeliveryPage.jsx";
-import CommunicationPage from "./chapters/CommunicationPage.jsx";
-import RightsPage from "./chapters/RightsPage.jsx";
-import ReviewPage from "./chapters/ReviewPage.jsx";
-import PricePage from "./chapters/PricePage.jsx";
-import PaymentPage from "./chapters/PaymentPage.jsx";
-import ConfirmationPage from "./chapters/ConfirmationPage.jsx";
+import { getCategoryById } from "./data/categories.js";
+import { isSupabaseConfigured } from "../../services/supabase";
+import { submitCommissionRemote } from "../../services/api";
+import {
+  buildWizardSteps,
+  requiresPhysicalDelivery,
+  validateCustomerStep,
+  validateDynamicStep,
+} from "./data/questionnaires.js";
+import {
+  INITIAL_DRAFT,
+  buildCommissionPayload,
+  clearDraft,
+  clearIdeaBoardOrderContext,
+  clearPendingOrderSketch,
+  generateDraftId,
+  generateOrderReference,
+  loadDraft,
+  persistSubmittedCommission,
+  readIdeaBoardOrderContext,
+  readPendingOrderSketch,
+  saveDraft,
+  setIdeaBoardOrderContext,
+} from "./data/storage.js";
 
-import { validateCustomer, validateOrderType, validateSizeFormat, validateDelivery, validateRights } from "./data/validators.js";
-import { fetchAIExtraction, mergeExtraction } from "./data/aiAssistant.js";
+function initializeOrderState() {
+  const draft = loadDraft();
+  const pendingSketch = readPendingOrderSketch();
+  const boardContext = readIdeaBoardOrderContext();
 
-const STEPS = [
-  { id: "story", title: "Tell us what you'd like to create", Component: StoryPage },
-  { id: "customer", title: "A little about you", Component: CustomerPage, validate: validateCustomer },
-  { id: "ordertype", title: "What are you commissioning?", Component: OrderTypePage, validate: validateOrderType },
-  { id: "creative", title: "Shape the creative direction", Component: CreativePage },
-  { id: "references", title: "Your reference photographs", Component: ReferencesPage },
-  { id: "inspiration", title: "Show us what you love", Component: InspirationPage },
-  { id: "analysis", title: "What we've understood so far", Component: AnalysisPage },
-  { id: "concept", title: "Visualize your idea", Component: ConceptPage },
-  { id: "sizeformat", title: "Size and format", Component: SizeFormatPage, validate: validateSizeFormat },
-  { id: "budget", title: "What's your budget in mind?", Component: BudgetPage },
-  { id: "deadline", title: "When do you need it?", Component: DeadlinePage },
-  { id: "delivery", title: "Delivery", Component: DeliveryPage, validate: validateDelivery },
-  { id: "communication", title: "How should we stay in touch?", Component: CommunicationPage },
-  { id: "rights", title: "Rights and permissions", Component: RightsPage, validate: validateRights },
-  { id: "review", title: "Your commission, in full", Component: ReviewPage },
-  { id: "price", title: "Your price", Component: PricePage },
-  { id: "payment", title: "Payment", Component: PaymentPage },
-  { id: "confirmation", title: "Your chronicle has begun", Component: ConfirmationPage, noFooter: true }
-];
+  let nextDraft = draft;
+  if (pendingSketch) {
+    nextDraft = {
+      ...draft,
+      ideaBoardAttachment: pendingSketch,
+    };
+    clearPendingOrderSketch();
+    saveDraft(nextDraft);
+  }
 
-function Wizard() {
-  const { state, setState } = useOrder();
-  const [current, setCurrent] = useState(0);
+  if (boardContext) {
+    clearIdeaBoardOrderContext();
+  }
+
+  return {
+    draft: nextDraft,
+    arrivedWithSketch: Boolean(pendingSketch),
+    returnedFromBoardStep:
+      boardContext && typeof boardContext.stepIndex === "number" ? boardContext.stepIndex : null,
+  };
+}
+
+export default function OrderPage() {
+  const submittingRef = useRef(false);
+  const initialBoot = useMemo(() => initializeOrderState(), []);
+  const [draft, setDraft] = useState(initialBoot.draft);
+  const [current, setCurrent] = useState(() => {
+    if (initialBoot.returnedFromBoardStep !== null && initialBoot.draft.categoryId) {
+      return initialBoot.returnedFromBoardStep;
+    }
+    return initialBoot.draft.stepIndex || 0;
+  });
+  const [maxVisited, setMaxVisited] = useState(() => Math.max(0, initialBoot.draft.stepIndex || 0));
   const [error, setError] = useState("");
-  const [loadingAI, setLoadingAI] = useState(false);
+  const [draftNotice, setDraftNotice] = useState(
+    initialBoot.arrivedWithSketch ? "Idea Board concept attached to your draft." : ""
+  );
+  const [submission, setSubmission] = useState(null);
 
-  const step = STEPS[current];
+  const category = useMemo(() => getCategoryById(draft.categoryId), [draft.categoryId]);
+  const steps = useMemo(() => buildWizardSteps(category), [category]);
+  const safeCurrent = Math.min(current, Math.max(0, steps.length - 1));
+  const step = steps[safeCurrent];
+  const needsPhysicalDelivery = useMemo(
+    () => requiresPhysicalDelivery(category, draft.answers),
+    [category, draft.answers]
+  );
 
-  function goTo(i) {
-    setCurrent(Math.max(0, Math.min(STEPS.length - 1, i)));
+  // Persist draft automatically whenever it changes (unless already submitted)
+  useEffect(() => {
+    if (submission) return;
+    const res = saveDraft({ ...draft, stepIndex: safeCurrent });
+    if (res.ok && !draftNotice) {
+      setDraftNotice("Draft saved");
+    }
+  }, [draft, safeCurrent, submission, draftNotice]);
+
+  useEffect(() => {
+    if (!draftNotice) return undefined;
+    const t = window.setTimeout(() => setDraftNotice(""), 2600);
+    return () => window.clearTimeout(t);
+  }, [draftNotice]);
+
+  function goTo(index) {
+    const target = Math.max(0, Math.min(steps.length - 1, index));
+    setCurrent(target);
+    setMaxVisited((prev) => Math.max(prev, target));
     setError("");
-    window.scrollTo(0, 0);
-  }
-  function goToId(id) {
-    goTo(STEPS.findIndex((s) => s.id === id));
-  }
-  function back() {
-    goTo(current - 1);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  async function handleContinue() {
-    // The story chapter has its own flow: it calls the AI assistant before
-    // advancing, with an automatic fallback if that call fails.
-    if (current === 0) {
-      if (!state.story.trim()) {
-        setError("Tell us a little about your idea before we continue.");
-        return;
-      }
-      setLoadingAI(true);
-      const aiResult = await fetchAIExtraction(state.story);
-      const merged = mergeExtraction(aiResult, state.story);
-      setState((prev) => ({
+  function handleSelectCategory(cat) {
+    setError("");
+    setDraft((prev) => {
+      const switching = prev.categoryId && prev.categoryId !== cat.id;
+      return {
         ...prev,
-        aiExtracted: merged,
-        order: { ...prev.order, type: prev.order.type || merged.type, purpose: prev.order.purpose || merged.purpose },
-        creative: { ...prev.creative, mood: prev.creative.mood || merged.mood, style: prev.creative.style || merged.style }
-      }));
-      setLoadingAI(false);
-      goTo(current + 1);
+        categoryId: cat.id,
+        answers: switching ? {} : prev.answers,
+        declarationAccepted: false,
+      };
+    });
+    if (draft.categoryId !== cat.id) {
+      setMaxVisited(0);
+    }
+  }
+
+  function handleAnswerChange(fieldId, value) {
+    setError("");
+    setDraft((prev) => ({
+      ...prev,
+      answers: {
+        ...prev.answers,
+        [fieldId]: value,
+      },
+    }));
+  }
+
+  function handleReferencesChange(updater) {
+    setError("");
+    setDraft((prev) => ({
+      ...prev,
+      references:
+        typeof updater === "function" ? updater(prev.references) : updater,
+    }));
+  }
+
+  function handlePrepareOpenIdeaBoard() {
+    const activeSteps = buildWizardSteps(category);
+    const ideaStepIndex = activeSteps.findIndex((s) => s.kind === "ideaboard");
+    const nextDraft = { ...draft, stepIndex: ideaStepIndex > -1 ? ideaStepIndex : safeCurrent };
+    saveDraft(nextDraft);
+    setIdeaBoardOrderContext({
+      draftId: nextDraft.draftId,
+      categoryId: category?.id || "",
+      categoryName: category?.name || "",
+      stepIndex: ideaStepIndex > -1 ? ideaStepIndex : safeCurrent,
+    });
+  }
+
+  async function handleSubmitOrder() {
+    if (submittingRef.current) return;
+    if (!draft.declarationAccepted) {
+      setError("Please confirm the studio review notice before submitting your commission.");
       return;
     }
 
-    if (step.validate) {
-      const err = step.validate(state);
+    const orderReference = generateOrderReference();
+    const submittedAt = new Date().toISOString();
+    const payload = buildCommissionPayload({
+      orderReference,
+      submittedAt,
+      category,
+      answers: draft.answers,
+      references: draft.references,
+      ideaBoardAttachment: draft.ideaBoardAttachment,
+      customer: draft.customer,
+      requiresPhysicalDelivery: needsPhysicalDelivery,
+    });
+
+    if (isSupabaseConfigured) {
+      submittingRef.current = true;
+      try {
+        await submitCommissionRemote(payload, draft.references, draft.ideaBoardAttachment);
+      } catch (err) {
+        console.error(err);
+        submittingRef.current = false;
+        setError("We couldn't send your commission to the studio. Your answers are still saved on this device. Please check your connection and try again.");
+        return;
+      }
+      submittingRef.current = false;
+    }
+    persistSubmittedCommission(payload);
+    clearDraft();
+    clearIdeaBoardOrderContext();
+    setSubmission(payload);
+    goTo(steps.length - 1);
+  }
+
+  function handleContinue() {
+    if (!step) return;
+
+    if (step.kind === "category") {
+      if (!category) {
+        setError("Please select a creative category to begin.");
+        return;
+      }
+      goTo(1);
+      return;
+    }
+
+    if (step.kind === "customer") {
+      const err = validateCustomerStep(draft.customer, needsPhysicalDelivery);
+      if (err) {
+        setError(err);
+        return;
+      }
+      goTo(safeCurrent + 1);
+      return;
+    }
+
+    if (step.kind === "review") {
+      handleSubmitOrder();
+      return;
+    }
+
+    if (step.fields && step.fields.length > 0) {
+      const err = validateDynamicStep(step, draft.answers);
       if (err) {
         setError(err);
         return;
       }
     }
-    goTo(current + 1);
+
+    goTo(safeCurrent + 1);
   }
 
-  return (
-    <div className="cco-app">
-      <Rail steps={STEPS} current={current} onJump={goTo} />
-      <div className="cco-main-wrap">
-        <TopBar steps={STEPS} current={current} />
-        <div className="cco-stage">
-          <div className="cco-stage-inner cco-fade-in" key={step.id}>
-            <div className="cco-chapter-eyebrow">Chapter {current + 1}</div>
-            <h1 className="cco-step-title">{step.title}</h1>
-            {error && <div className="cco-banner">{error}</div>}
-            <step.Component goTo={goTo} goToId={goToId} current={current} />
-          </div>
-        </div>
-        {!step.noFooter && (
-          <FooterNav
-            current={current}
-            total={STEPS.length}
-            onBack={back}
-            onContinue={handleContinue}
-            showBack={current > 0}
-            continueLabel={loadingAI ? "Reading your story…" : "Continue"}
-            continueDisabled={loadingAI}
-          />
-        )}
-      </div>
-    </div>
-  );
-}
+  function handleResetDraft() {
+    clearDraft();
+    clearIdeaBoardOrderContext();
+    const fresh = { ...INITIAL_DRAFT, draftId: generateDraftId() };
+    setDraft(fresh);
+    setSubmission(null);
+    setCurrent(0);
+    setMaxVisited(0);
+    setError("");
+    setDraftNotice("Started a fresh commission");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
-export default function OrderPage() {
+  const isWideStage = step?.kind === "category";
+
   return (
     <div className="cco-root">
-      <OrderProvider>
-        <Wizard />
-      </OrderProvider>
+      <div className="cco-app">
+        {!submission && (
+          <Rail
+            steps={steps}
+            current={safeCurrent}
+            maxVisited={maxVisited}
+            categoryName={category?.name}
+            onJump={goTo}
+          />
+        )}
+
+        <div className="cco-main-wrap">
+          {!submission && (
+            <TopBar steps={steps} current={safeCurrent} categoryName={category?.name} />
+          )}
+
+          <div className="cco-stage">
+            <div
+              className={`cco-stage-inner cco-fade-in ${isWideStage ? "cco-stage-inner--wide" : ""}`}
+              key={`${category?.id || "none"}-${step?.id || "done"}`}
+            >
+              {step?.kind !== "confirmation" && (
+                <div className="cco-step-header">
+                  <div className="cco-step-meta-row">
+                    <div className="cco-chapter-eyebrow">
+                      {category
+                        ? `${category.name} · Step ${safeCurrent + 1} of ${steps.length}`
+                        : "Citadel Chronicles · Production Studio"}
+                    </div>
+
+                    {(draft.categoryId || draft.ideaBoardAttachment || draft.references.length > 0) && (
+                      <button
+                        type="button"
+                        className="cco-reset-link"
+                        onClick={handleResetDraft}
+                        title="Clear current draft and start over"
+                      >
+                        <RotateCcw size={12} /> Reset draft
+                      </button>
+                    )}
+                  </div>
+
+                  <h1 className="cco-step-title">{step?.title}</h1>
+                  {step?.subtitle && <p className="cco-step-subtitle">{step.subtitle}</p>}
+                </div>
+              )}
+
+              {step?.kind === "category" && draft.ideaBoardAttachment && (
+                <div className="cco-guidance-box" style={{ marginBottom: 24 }}>
+                  <Layers size={16} />
+                  <span>
+                    Your Idea Board concept is attached and ready. Select a service category below
+                    to tailor your commission questionnaire.
+                  </span>
+                </div>
+              )}
+
+              {error && <div className="cco-banner">{error}</div>}
+
+              {step?.kind === "category" && (
+                <CategoryShowcase selectedId={draft.categoryId} onSelect={handleSelectCategory} />
+              )}
+
+              {step &&
+                !["category", "ideaboard", "customer", "review", "confirmation"].includes(
+                  step.kind
+                ) && (
+                  <DynamicStepRenderer
+                    step={step}
+                    answers={draft.answers}
+                    onAnswerChange={handleAnswerChange}
+                    references={draft.references}
+                    onReferencesChange={handleReferencesChange}
+                  />
+                )}
+
+              {step?.kind === "ideaboard" && (
+                <IdeaBoardStep
+                  category={category}
+                  attachment={draft.ideaBoardAttachment}
+                  onAttach={(item) =>
+                    setDraft((prev) => ({ ...prev, ideaBoardAttachment: item }))
+                  }
+                  onDetach={() =>
+                    setDraft((prev) => ({ ...prev, ideaBoardAttachment: null }))
+                  }
+                  onPrepareOpenIdeaBoard={handlePrepareOpenIdeaBoard}
+                  onContinueDirect={() => goTo(safeCurrent + 1)}
+                />
+              )}
+
+              {step?.kind === "customer" && (
+                <CustomerDetailsStep
+                  customer={draft.customer}
+                  onChange={(customer) => setDraft((prev) => ({ ...prev, customer }))}
+                  needsPhysicalDelivery={needsPhysicalDelivery}
+                />
+              )}
+
+              {step?.kind === "review" && (
+                <OrderReviewStep
+                  category={category}
+                  steps={steps}
+                  answers={draft.answers}
+                  references={draft.references}
+                  ideaBoardAttachment={draft.ideaBoardAttachment}
+                  customer={draft.customer}
+                  needsPhysicalDelivery={needsPhysicalDelivery}
+                  declarationAccepted={draft.declarationAccepted}
+                  onToggleDeclaration={(checked) => {
+                    setError("");
+                    setDraft((prev) => ({ ...prev, declarationAccepted: checked }));
+                  }}
+                  onEditStep={goTo}
+                />
+              )}
+
+              {step?.kind === "confirmation" && (
+                <OrderConfirmationStep submission={submission} onStartNew={handleResetDraft} />
+              )}
+            </div>
+          </div>
+
+          {step && !step.noFooter && (
+            <FooterNav
+              current={safeCurrent}
+              total={steps.length}
+              onBack={() => goTo(safeCurrent - 1)}
+              onContinue={handleContinue}
+              onSkip={() => goTo(safeCurrent + 1)}
+              showBack={safeCurrent > 0}
+              showSkip={Boolean(step.optionalStep)}
+              draftSavedLabel={draftNotice}
+              continueLabel={
+                step.kind === "review"
+                  ? "Submit Commission Request"
+                  : step.kind === "category"
+                  ? category
+                    ? `Continue with ${category.name}`
+                    : "Select a Service"
+                  : "Continue"
+              }
+              continueDisabled={step.kind === "category" && !category}
+            />
+          )}
+        </div>
+      </div>
     </div>
   );
 }
