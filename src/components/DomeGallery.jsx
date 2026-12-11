@@ -2,29 +2,29 @@ import { useEffect, useMemo, useRef, useCallback } from 'react';
 import { useGesture } from '@use-gesture/react';
 import './DomeGallery.css';
 
-import image1 from '../assets/rain/1.png';
-import image2 from '../assets/rain/2.png';
-import image3 from '../assets/rain/3.png';
-import image4 from '../assets/rain/4.png';
-import image5 from '../assets/rain/5.png';
-import image6 from '../assets/rain/6.png';
-import image7 from '../assets/rain/7.png';
-import image8 from '../assets/rain/8.png';
-import image9 from '../assets/rain/9.png';
-import image10 from '../assets/rain/10.png';
-import image11 from '../assets/rain/11.png';
-import image12 from '../assets/rain/12.png';
-import image13 from '../assets/rain/13.png';
-import image14 from '../assets/rain/14.png';
+import image1 from '../assets/RAIN/1.png';
+import image2 from '../assets/RAIN/2.png';
+import image3 from '../assets/RAIN/3.png';
+import image4 from '../assets/RAIN/4.png';
+import image5 from '../assets/RAIN/5.png';
+import image6 from '../assets/RAIN/6.png';
+import image7 from '../assets/RAIN/7.png';
+import image8 from '../assets/RAIN/8.png';
+import image9 from '../assets/RAIN/9.png';
+import image10 from '../assets/RAIN/10.png';
+import image11 from '../assets/RAIN/11.png';
+import image12 from '../assets/RAIN/12.png';
+import image13 from '../assets/RAIN/13.png';
+import image14 from '../assets/RAIN/14.png';
 
-import image24 from '../assets/rain/24.png';
-import image25 from '../assets/rain/25.png';
-import image26 from '../assets/rain/26.png';
-import image27 from '../assets/rain/27.png';
-import image28 from '../assets/rain/28.png';
-import image29 from '../assets/rain/29.png';
-import image30 from '../assets/rain/30.png';
-import image31 from '../assets/rain/31.png';
+import image24 from '../assets/RAIN/24.png';
+import image25 from '../assets/RAIN/25.png';
+import image26 from '../assets/RAIN/26.png';
+import image27 from '../assets/RAIN/27.png';
+import image28 from '../assets/RAIN/28.png';
+import image29 from '../assets/RAIN/29.png';
+import image30 from '../assets/RAIN/30.png';
+import image31 from '../assets/RAIN/31.png';
 
 const DEFAULT_IMAGES = [
   { src: image1, alt: 'Artwork 1' },
